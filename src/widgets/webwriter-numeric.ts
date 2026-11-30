@@ -22,10 +22,7 @@ declare global {
 	}
 }
 
-type NumericMode = "input" | "slider" | "datetime";
-type ToleranceMode = "absolute" | "relative";
 type DateTimeType = "date" | "time" | "datetime-local";
-type NumericGradingMethod = "exact" | "ungraded" | "self-assess";
 
 registerQuizType({
 	packageId,
@@ -39,7 +36,9 @@ registerQuizType({
 });
 
 /**
- * A numeric answer task supporting an exact/tolerant number field or an estimation slider.
+ * A number task: learners type a number (`mode="input"`, the default), set a slider (`slider`), or enter a date
+ * or time (`datetime`). Put the correct number in `solution`, or the date or time in `datetime-solution`;
+ * `tolerance` and `partial-range` give credit for nearby numbers. It needs only the prompt as content.
  */
 @customElement("webwriter-numeric")
 export class WebwriterNumeric extends WebwriterTask {
@@ -460,51 +459,66 @@ export class WebwriterNumeric extends WebwriterTask {
 		};
 	}
 
-	/** Whether learners enter a number, use a range slider, or enter a date and time. */
+	/**
+	 * `input`: a number field; `slider`: a slider from `min` to `max` by `step`, for estimates; `datetime`: a date or
+	 * time field (`datetime-type`) checked against `datetime-solution`.
+	 */
 	@property({ type: String, attribute: true, reflect: true, useDefault: true })
-	accessor mode: NumericMode = "input";
+	accessor mode: "input" | "slider" | "datetime" = "input";
 
-	/** Whether numeric answers are scored (`exact`) or recorded without scoring (`ungraded`). */
+	/**
+	 * `exact`: full points within `tolerance` and falling credit within `partial-range`; in `datetime` mode, an exact
+	 * match.
+	 */
 	@property({ type: String, attribute: "grading-method", reflect: true, useDefault: true })
-	accessor gradingMethod: NumericGradingMethod = "exact";
+	accessor gradingMethod: "exact" | "ungraded" | "self-assess" = "exact";
 
-	/** Target numeric value counting as correct, obfuscated in markup. */
+	/** The correct number in `input` and `slider` mode, such as `42` or `-3.5`. */
 	@property({ type: Number, attribute: true, reflect: true, useDefault: true, converter: encryptedProperty })
 	accessor solution: number = 0;
 
-	/** Which native field the Date/Time mode uses. Omit to infer the type from an existing solution or default to Date. */
+	/**
+	 * The field of `datetime` mode: `date`, `time` or `datetime-local`. Without it, the type follows
+	 * `datetime-solution`, or is `date`.
+	 */
 	@property({ type: String, attribute: "datetime-type", reflect: true, useDefault: true })
-	accessor dateTimeType: DateTimeType | "" = "";
+	accessor dateTimeType: "date" | "time" | "datetime-local" | "" = "";
 
-	/** Target date, time, or local date and time in Date/Time mode, obfuscated in markup. */
+	/** The correct answer in `datetime` mode, in HTML form: `2026-12-12`, `09:30` or `2026-12-12T09:30`. */
 	@property({ type: String, attribute: "datetime-solution", reflect: true, useDefault: true, converter: encryptedProperty })
 	accessor dateTimeSolution = "";
 
-	/** Maximum allowed deviation (`|answer - solution| <= tolerance`). */
+	/**
+	 * Full points for answers within this distance of `solution`; a percentage of it with
+	 * `tolerance-mode="relative"`.
+	 */
 	@property({ type: Number, attribute: true, reflect: true, useDefault: true })
 	accessor tolerance: number = 0;
 
-	/** Whether `tolerance` and `partialRange` are absolute values or percentages of the target. */
+	/**
+	 * How `tolerance` and `partial-range` are read: `absolute` in the units of the answer, `relative` as percentages
+	 * of `solution`.
+	 */
 	@property({ type: String, attribute: "tolerance-mode", reflect: true, useDefault: true })
-	accessor toleranceMode: ToleranceMode = "absolute";
+	accessor toleranceMode: "absolute" | "relative" = "absolute";
 
-	/** Extra distance beyond tolerance where score tapers linearly from 1 down to 0. */
+	/** Extra distance beyond `tolerance` over which the credit falls linearly from full to 0. */
 	@property({ type: Number, attribute: "partial-range", reflect: true, useDefault: true })
 	accessor partialRange: number = 0;
 
-	/** Optional unit displayed beside the field or value readout (e.g. `m/s`, `%`). */
+	/** Unit shown beside the field or slider value, such as `m/s` or `%`. Learners enter only the number. */
 	@property({ type: String, attribute: true, reflect: true, useDefault: true })
 	accessor unit: string = "";
 
-	/** Lower bound for `slider` mode. */
+	/** Lowest slider value in `slider` mode. */
 	@property({ type: Number, attribute: true, reflect: true, useDefault: true })
 	accessor min: number = 0;
 
-	/** Upper bound for `slider` mode. */
+	/** Highest slider value in `slider` mode. */
 	@property({ type: Number, attribute: true, reflect: true, useDefault: true })
 	accessor max: number = 100;
 
-	/** Increment size for `slider` mode. */
+	/** Step between slider values in `slider` mode. */
 	@property({ type: Number, attribute: true, reflect: true, useDefault: true })
 	accessor step: number = 1;
 

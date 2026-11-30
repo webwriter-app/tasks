@@ -22,7 +22,12 @@ type ConnectorView = {
 	active: boolean;
 };
 
-/** The complete selectable block for one item of a Pairing task. */
+/**
+ * One item of a `<webwriter-pairing>`, inside a `<webwriter-pairing-column>`: a unique `id`, which the task's
+ * `solution` refers to, and one block such as `<p>` or an image.
+ *
+ * @slot - One block such as `<p>`.
+ */
 @customElement("webwriter-pairing-item")
 export class WebwriterPairingItem extends QuizElement {
 	static styles = [itemContentStyles, css`

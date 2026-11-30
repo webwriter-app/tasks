@@ -18,8 +18,6 @@ declare global {
 	}
 }
 
-type MarkGradingMethod = "ungraded" | "pass-fail" | "partial" | "self-assess";
-
 registerQuizType({
 	packageId,
 	widgetPosition: 10,
@@ -42,9 +40,10 @@ function rangesOverlap(a: Range, b: Range): boolean {
 }
 
 /**
- * An answer where learners mark the words of a text that fit the task.
+ * A highlighting task: learners click the words of a text that fit the prompt, such as every verb. After the prompt,
+ * put the text in one `<p>`; `solution` lists the correct words by position.
  *
- * Put the text to mark in the default slot.
+ * @slot - The `<p>` with the text.
  */
 @customElement("webwriter-mark")
 export class WebWriterMark extends WebwriterTask {
@@ -213,10 +212,8 @@ export class WebWriterMark extends WebwriterTask {
 	}
 
 	/**
-	 * How the score of this answer is calculated.
-	 *
-	 * - `pass-fail`: Full score only if exactly the correct words are marked.
-	 * - `partial`: Correctly marked words earn credit, wrong ones subtract from it.
+	 * `pass-fail`: exactly the correct words; `partial` (legacy `f1`): right marks add, wrong ones subtract, minimum
+	 * 0.
 	 */
 	@property({
 		type: String,
@@ -225,14 +222,15 @@ export class WebWriterMark extends WebwriterTask {
 		useDefault: true,
 		converter: value => value === "f1" ? "partial" : value,
 	})
-	accessor gradingMethod: MarkGradingMethod = "pass-fail";
+	accessor gradingMethod: "pass-fail" | "partial" | "self-assess" | "ungraded" = "pass-fail";
 
-	/** Hides the total number of marks to find in reader mode. */
+	/** Hides from learners how many words they have to mark (shown by default). */
 	@property({ type: Boolean, attribute: "hide-target-count", reflect: true, useDefault: true })
 	accessor hideTargetCount = false;
 
 	/**
-	 * The indices of the word-like segments counting as correct. It is obfuscated in the markup so that learners cannot read it directly.
+	 * JSON array of zero-based word positions in the text, such as `[0,4]` for the 1st and 5th word. Words and
+	 * numbers count, punctuation does not; `well-known` is two words.
 	 */
 	@property({ type: Array, attribute: "solution", reflect: true, useDefault: true, converter: encryptedProperty })
 	accessor solution: number[] = [];

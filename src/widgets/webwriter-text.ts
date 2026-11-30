@@ -48,7 +48,10 @@ registerQuizType({
 });
 
 /**
- * An answer where learners type a value into an input field.
+ * A typed-answer task. With `grading-method="exact"` (the default), the answer is checked against `solution`. For a
+ * written response, set `grading-method` to `completion` (full points for any answer within the limits),
+ * `self-assess` or `ungraded`; `solution` is then a model answer shown after submitting. It needs only the prompt as
+ * content; `rows` sets the field height.
  */
 @customElement("webwriter-text")
 export class WebwriterText extends WebwriterTask {
@@ -294,67 +297,74 @@ export class WebwriterText extends WebwriterTask {
 		return this.declarationsWithout("options", this.openEnded ? toleranceOptions : []);
 	}
 
-	/** The authored number of visible lines. */
+	/** Visible lines of the answer field, 1 to 50 (default 1). Use 4 or more for written responses. */
 	@property({ type: Number, reflect: true, useDefault: true })
 	accessor rows: number | undefined;
 
-	/** Allows readers to adjust the answer field height for themselves. */
+	/** Lets learners drag the answer field taller or shorter for themselves. */
 	@property({ type: Boolean, attribute: "allow-reader-resize", reflect: true, useDefault: true })
 	accessor allowReaderResize = false;
 
-	/** Minimum words in a reader's answer, or zero for no limit. */
+	/** Minimum words needed to submit; 0 for no limit. */
 	@property({ type: Number, attribute: "min-words", reflect: true, useDefault: true })
 	accessor minWords = 0;
 
-	/** Maximum words in a reader's answer, or zero for no limit. */
+	/** Maximum words allowed to submit; 0 for no limit. */
 	@property({ type: Number, attribute: "max-words", reflect: true, useDefault: true })
 	accessor maxWords = 0;
 
-	/** Minimum characters in a reader's answer, or zero for no limit. */
+	/** Minimum characters needed to submit; 0 for no limit. */
 	@property({ type: Number, attribute: "min-characters", reflect: true, useDefault: true })
 	accessor minCharacters = 0;
 
-	/** Maximum characters in a reader's answer, or zero for no limit. */
+	/** Maximum characters of the answer; 0 for no limit. */
 	@property({ type: Number, attribute: "max-characters", reflect: true, useDefault: true })
 	accessor maxCharacters = 0;
 
 	// Legacy attributes are read without rewriting authored markup.
+	/** @deprecated Use `rows`; `type="long-text"` meant 4 rows. */
 	@property({ type: String, attribute: "type" }) private accessor legacyType: string | undefined;
+	/** @deprecated Use `grading-method="completion"`. */
 	@property({ type: Boolean, attribute: "free-text" }) private accessor legacyFreeText = false;
+	/** @deprecated Use `grading-method="self-assess"`. */
 	@property({ type: Boolean, attribute: "self-assess" }) private accessor legacySelfAssess = false;
 
-	/**
-	 * The placeholder shown while the field is empty.
-	 */
+	/** Text shown in the empty answer field, such as `Your answer`. */
 	@property({ type: String, attribute: true, reflect: true, useDefault: true })
 	accessor placeholder: string = "";
 
-	/**
-	 * Whether to display the live word count while answering.
-	 */
+	/** Shows the live word count under the field while learners write. */
 	@property({ type: Boolean, attribute: "show-word-count", reflect: true, useDefault: true })
 	accessor showWordCount = false;
 
-	/**
-	 * Whether the answer is compared to the solution case-insensitively.
-	 */
+	/** Ignores capitalization when comparing typed answers. */
 	@property({ type: Boolean, attribute: "ignore-case", reflect: true, useDefault: true })
 	accessor ignoreCase = false;
 
-	/** Whether punctuation and diacritics are ignored when comparing text answers. */
+	/** Ignores punctuation and accents when comparing, so `ecole!` matches `école`. Not applied with `use-regex`. */
 	@property({ type: Boolean, attribute: "ignore-punctuation", reflect: true, useDefault: true })
 	accessor ignorePunctuation = false;
 
-	/** Whether minor spelling typos are accepted when comparing text answers. */
+	/**
+	 * Accepts one wrong, missing or extra letter, two for answers of 8 or more characters; answers under 4 characters
+	 * must match. Not applied with `use-regex`.
+	 */
 	@property({ type: Boolean, attribute: "allow-typos", reflect: true, useDefault: true })
 	accessor allowTypos = false;
 
-	/** Whether accepted answers are evaluated as regular expression patterns. */
+	/**
+	 * Treats `solution` as a JavaScript regular expression tested against the trimmed answer, with the `i` flag under
+	 * `ignore-case`. It is not anchored: write `^(Paris|Lutetia)$` to accept exactly these answers.
+	 */
 	@property({ type: Boolean, attribute: "use-regex", reflect: true, useDefault: true })
 	accessor useRegex = false;
 
+	/**
+	 * `exact`: full points if the answer matches `solution` with the matching options; `completion`: full points for
+	 * any answer within the limits; `self-assess`; `ungraded`.
+	 */
 	@property({ type: String, attribute: "grading-method", reflect: true, useDefault: true })
-	private accessor configuredGradingMethod: TextGradingMethod | undefined;
+	private accessor configuredGradingMethod: "exact" | "completion" | "self-assess" | "ungraded" | undefined;
 
 	/** How answers are scored. */
 	get gradingMethod(): TextGradingMethod {
@@ -371,20 +381,17 @@ export class WebwriterText extends WebwriterTask {
 		return this.gradingMethod !== "exact";
 	}
 
-	/**
-	 * Legacy feedback shown after submitting if the answer is correct.
-	 */
+	/** @deprecated Author a `<webwriter-quiz-feedback slot="feedback">` child. Shown after a correct answer. */
 	@property({ type: String, attribute: "correct-message", reflect: true, useDefault: true })
 	accessor correctMessage: string = "";
 
-	/**
-	 * Legacy feedback shown after submitting if the answer is wrong.
-	 */
+	/** @deprecated Author a `<webwriter-quiz-feedback slot="feedback">` child. Shown after a wrong answer. */
 	@property({ type: String, attribute: "wrong-message", reflect: true, useDefault: true })
 	accessor wrongMessage: string = "";
 
 	/**
-	 * The value counting as correct, or a list of values that all count as correct. It is obfuscated in the markup so that learners cannot read it directly.
+	 * The accepted answer as plain text, or the model answer when the grading is open-ended. Plain markup holds one
+	 * answer; for alternatives use `use-regex`.
 	 */
 	@property({ type: String, attribute: true, reflect: true, useDefault: true, converter: encryptedProperty })
 	accessor solution: string | string[] = "";

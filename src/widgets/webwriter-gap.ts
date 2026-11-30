@@ -1,5 +1,5 @@
 import type { MsgFn } from "@lit/localize";
-import { GapGridTask, type GapGridGrading } from "../components/gap-grid-task";
+import { GapGridTask } from "../components/gap-grid-task";
 import { transaction } from "@webwriter/widget/transaction";
 import InputCursorIcon from "@tabler/icons/outline/cursor-text.svg";
 import { css, html, nothing, type PropertyValues } from "lit";
@@ -41,10 +41,13 @@ registerQuizType({
 });
 
 /**
- * An answer where learners fill the gaps in a text.
+ * A fill-in-the-blanks task. After the prompt, write the text in `<p>` or `<table>` children and wrap each answer in
+ * a `<webwriter-gap-item>`, whose text is the correct answer. `mode` sets how learners fill the gaps.
  *
- * The text must be assigned to the default slot, with a `<webwriter-gap-item>`
- * in place of each gap.
+ * Grid (`grid` attribute): a table of `<webwriter-grid-item id="…">` children arranged by `columns`, `rows` and
+ * `cells`; the cells listed in `gaps` are the blanks.
+ *
+ * @slot - The text with the gaps, or in a grid the grid items.
  */
 @customElement("webwriter-gap")
 export class WebwriterGap extends GapGridTask {
@@ -178,29 +181,33 @@ export class WebwriterGap extends GapGridTask {
 	}
 
 	/**
-	 * How learners fill the gaps.
-	 *
-	 * - `input`: Each gap is a text field learners type into.
-	 * - `drag-and-drop`: The gaps are filled from a shared pool of draggable answers.
+	 * How gaps without `choices` are filled; a gap with non-empty `choices` is a dropdown in every mode. `input`:
+	 * learners type, so keep this default to mix typed gaps and dropdowns; `dropdown`: every gap without `choices`
+	 * becomes a dropdown of all gap answers of the task (`choices="[]"` keeps a gap typed); `drag-and-drop`: learners
+	 * drag the gap answers from a pool, but one gap with a `choices` attribute makes the whole task work as `input`.
 	 */
 	@property({ type: String, attribute: true, reflect: true, useDefault: true })
-	accessor mode: GapMode = "input";
-
-	/** Whether points are awarded per correct gap (`partial`) or all-or-nothing (`pass-fail`). */
-	@property({ type: String, attribute: "grading-method", reflect: true, useDefault: true })
-	accessor gradingMethod: GapGridGrading = "partial";
+	accessor mode: "input" | "drag-and-drop" | "dropdown" = "input";
 
 	/**
-	 * Whether answers are compared to the solution case-insensitively. Only applies in `input` mode.
+	 * `partial`: credit per correct gap, typed or dropdown alike; `pass-fail`: all gaps correct; `partial-row`: grid
+	 * only, credit per row with all its gaps correct.
 	 */
+	@property({ type: String, attribute: "grading-method", reflect: true, useDefault: true })
+	accessor gradingMethod: "partial" | "pass-fail" | "partial-row" | "self-assess" | "ungraded" = "partial";
+
+	/** Ignores capitalization when comparing typed answers. */
 	@property({ type: Boolean, attribute: "ignore-case", reflect: true, useDefault: true })
 	accessor ignoreCase = false;
 
-	/** Whether punctuation and diacritics are ignored when comparing typed answers. Only applies in `input` mode. */
+	/** Ignores punctuation and accents in typed answers. Dropdowns and dragged answers always match exactly. */
 	@property({ type: Boolean, attribute: "ignore-punctuation", reflect: true, useDefault: true })
 	accessor ignorePunctuation = false;
 
-	/** Whether minor spelling typos are accepted when comparing typed answers. Only applies in `input` mode. */
+	/**
+	 * Accepts typed answers with one wrong, missing or extra letter, two for answers of 8 or more characters; answers
+	 * under 4 characters must match.
+	 */
 	@property({ type: Boolean, attribute: "allow-typos", reflect: true, useDefault: true })
 	accessor allowTypos = false;
 

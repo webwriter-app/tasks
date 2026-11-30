@@ -36,7 +36,12 @@ export const imagePlacementCardStyles = css`
 	}
 `;
 
-/** An editable option in an Image Placements task. */
+/**
+ * One piece of a `<webwriter-image-placements>` that learners drag onto a zone: a direct child after the `<picture>`,
+ * with a unique `id` (a zone's `pieceId`) and a short `<p>` or a `<picture>`.
+ *
+ * @slot - A short `<p>` or a `<picture>`.
+ */
 @customElement("webwriter-image-placement-item")
 export class WebwriterImagePlacementItem extends WebwriterGridItem {
 	static styles = [...WebwriterGridItem.styles, gridCardStyles, imagePlacementCardStyles, css`

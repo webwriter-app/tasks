@@ -31,7 +31,6 @@ declare global {
 }
 
 type ChoiceMode = "single" | "multiple" | "true-false";
-type ChoiceGradingMethod = "ungraded" | "pass-fail" | "partial" | "accuracy" | "self-assess";
 type ChoiceSolution = { [id: string]: boolean };
 
 function createChoice(mode: ChoiceMode) {
@@ -66,14 +65,15 @@ registerQuizType({
 });
 
 /**
- * An answer where learners pick one or more options, or decide true vs. false.
+ * A selection task: learners pick one option (`mode="single"`), any number (`multiple`, the default) or True or False
+ * (`true-false`), or answer per row of a table (`grid`). After the prompt, author two or more
+ * `<webwriter-choice-item id="…">` options, with the correct IDs in `solution`; `randomize-order` shuffles them.
+ * True-false: the prompt is the statement, followed by two empty items.
  *
- * Author at least two `<webwriter-choice-item>` children in the default slot.
- * True/False mode shows its own two answers.
+ * Grid: `<webwriter-choice-column id="…">` children (the choices), then `<webwriter-choice-row id="…">` children (the
+ * statements). With `grading-method="ungraded"` and no `solution`, a grid is a survey or rating scale.
  *
- * Conversion: the options can be converted to a `ul` (the solution is not carried over), and a `ul`
- * or `ol` becomes a single-choice task with one option per list item and no option marked correct.
- * A one-item list gets a blank second option.
+ * @slot - The `<webwriter-choice-item>` options, or in a grid the columns and rows.
  */
 @customElement("webwriter-choice")
 export class WebwriterChoice extends ChoiceGridTask {
@@ -300,31 +300,26 @@ export class WebwriterChoice extends ChoiceGridTask {
 	}
 
 	/**
-	 * How many options learners may select, or `true-false` tiles. Multiple choice is the default.
-	 *
-	 * - `multiple`: Any number of options can be selected.
-	 * - `single`: Exactly one option can be selected.
-	 * - `true-false`: Built-in True / False tiles.
+	 * `multiple`: any number of options, in a grid per row; `single`: one (only the first correct option counts), in a
+	 * grid one column per row, so use it when each row has one answer; `true-false`: True and False buttons, not in a
+	 * grid.
 	 */
 	@property({ type: String, attribute: "mode", reflect: true, useDefault: true })
-	accessor mode: ChoiceMode = "multiple";
+	accessor mode: "single" | "multiple" | "true-false" = "multiple";
 
 	/**
-	 * If true, the order of options will be randomized for learners.
-	 *
-	 * Note: Randomization occurs only during the first render, so changing this property dynamically will not have any effect.
+	 * Shuffles the options for learners, and again whenever the task is reset. Authors see the authored order.
+	 * Has no effect in true-false mode or in a grid.
 	 */
 	@property({ type: Boolean, attribute: "randomize-order", reflect: true, useDefault: true })
 	private accessor randomizeOrder: boolean = false;
 
 	/**
-	 * How the score of this answer is calculated.
-	 *
-	 * - `pass-fail`: Full score only if exactly the correct options are selected.
-	 * - `partial`: Correct selections earn credit, wrong ones subtract from it.
+	 * `pass-fail`: all or nothing; `partial`: right choices add, wrong ones subtract (in a grid, credit per correct
+	 * row); `partial-cell`: credit per cell, in multi-select grids; `accuracy`: legacy.
 	 */
 	@property({ type: String, attribute: "grading-method", reflect: true, useDefault: true })
-	accessor gradingMethod: ChoiceGradingMethod | ChoiceGridGrading = "pass-fail";
+	accessor gradingMethod: "pass-fail" | "partial" | "partial-cell" | "self-assess" | "ungraded" | "accuracy" = "pass-fail";
 
 	protected get gridGradingMethod(): ChoiceGridGrading {
 		return this.gradingMethod === "accuracy" ? "pass-fail" : this.gradingMethod;
@@ -335,11 +330,11 @@ export class WebwriterChoice extends ChoiceGridTask {
 	}
 
 	/**
-	 * The options counting as correct, as a map from option ID (or `"true"`/`"false"`) to whether it has to be selected.
-	 * It is obfuscated in the markup so that learners cannot read it directly.
+	 * JSON answer key: `{"a":true,"c":true}` by option ID; true-false `{"true":true}` or `{"false":true}` (default
+	 * true); grid `{"row-1":["col-2"]}`, from row ID to column IDs.
 	 */
 	@property({ type: Array, attribute: "solution", reflect: true, useDefault: true, converter: encryptedProperty })
-	accessor solution: ChoiceSolution | ChoiceGridSolution = {};
+	accessor solution: { [id: string]: boolean } | Record<string, string[]> = {};
 
 	protected get gridSolution(): ChoiceGridSolution {
 		return this.solution as ChoiceGridSolution;

@@ -42,7 +42,14 @@ registerQuizType({
 	},
 });
 
-/** A background with authored drop zones and movable text or image pieces. */
+/**
+ * A drag-and-drop task on a picture: after the prompt, a `<picture>` child, then one
+ * `<webwriter-image-placement-item id="…">` per piece. Each drop zone in `markers` holds the `pieceId` of a different
+ * piece, such as `{"id":"z1","x":25,"y":30,"shape":"rectangle","width":20,"height":12,"pieceId":"p1"}`. Pieces
+ * without a zone are distractors. If a zone has no `pieceId`, or two zones share one, the task gives no score.
+ *
+ * @slot - The `<picture>`, then the `<webwriter-image-placement-item>` pieces.
+ */
 @customElement("webwriter-image-placements")
 export class WebwriterImagePlacements extends WebwriterImage {
 	static shadowRootOptions: ShadowRootInit = { ...WebwriterImage.shadowRootOptions, slotAssignment: "manual" };

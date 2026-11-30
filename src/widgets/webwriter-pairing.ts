@@ -31,8 +31,6 @@ declare global {
 	}
 }
 
-type PairingGradingMethod = "ungraded" | "partial" | "pass-fail" | "self-assess";
-
 type Link = [left: string, right: string];
 type Columns = Record<PairingSide, WebwriterPairingItem[]>;
 type Point = { x: number; y: number };
@@ -57,9 +55,12 @@ registerQuizType({
 });
 
 /**
- * An answer where learners match items into pairs.
+ * A matching task: learners connect items of a left column with items of a right column, such as terms with
+ * definitions. After the prompt, author exactly two `<webwriter-pairing-column>` children holding
+ * `<webwriter-pairing-item id="…">` items; `solution` lists the correct pairs. Items in no pair are distractors and
+ * need no marking. Learners see the right column shuffled.
  *
- * The two `<webwriter-pairing-column>` children contain the editable items.
+ * @slot - The two `<webwriter-pairing-column>` elements: left, then right.
  */
 @customElement("webwriter-pairing")
 export class WebwriterPairing extends WebwriterTask {
@@ -99,17 +100,21 @@ export class WebwriterPairing extends WebwriterTask {
 
 	static gradingOptions = ["points", "gradingMethod"];
 
-	/** Whether points are awarded per correct pair (`partial`) or all-or-nothing (`pass-fail`). */
+	/**
+	 * `partial`: credit per correct pair (wrong pairs cost nothing, but with `multiple-connections` they subtract);
+	 * `pass-fail`: every pair correct and none wrong.
+	 */
 	@property({ type: String, attribute: "grading-method", reflect: true, useDefault: true })
-	accessor gradingMethod: PairingGradingMethod = "partial";
+	accessor gradingMethod: "partial" | "pass-fail" | "self-assess" | "ungraded" = "partial";
+
+	/** JSON array of the correct pairs, each `[leftId, rightId]`, such as `[["t1","d1"],["t2","d2"]]`. */
+	@property({ type: Array, attribute: true, reflect: true, useDefault: true, converter: encryptedProperty })
+	accessor solution: [left: string, right: string][] = [];
 
 	/**
-	 * The pairs counting as correct, as tuples of the two item IDs. It is obfuscated in the markup so that learners cannot read it directly.
+	 * Lets an item connect to several items of the other column, such as one category with several examples. Without
+	 * it, each item has at most one partner.
 	 */
-	@property({ type: Array, attribute: true, reflect: true, useDefault: true, converter: encryptedProperty })
-	accessor solution: Link[] = [];
-
-	/** Allow an item to connect to several items across the two columns. */
 	@property({ type: Boolean, attribute: "multiple-connections", reflect: true })
 	accessor multipleConnections = false;
 

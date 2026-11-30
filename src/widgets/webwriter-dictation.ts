@@ -55,7 +55,11 @@ registerQuizType({
 	},
 });
 
-/** An audio prompt with a typed transcription, and an optional slower recording. */
+/**
+ * A dictation task: learners listen to a recording and type what they hear, compared word by word with `transcript`.
+ * After the prompt, add an `<audio controls src="…">` with the recording (its `lang` sets the recording language) and
+ * optionally a second, slower `<audio>`. Without a playable recording or a transcript the task gives no score.
+ */
 @customElement("webwriter-dictation")
 export class WebwriterDictation extends WebwriterTask {
 	static shadowRootOptions: ShadowRootInit = { ...WebwriterTask.shadowRootOptions, slotAssignment: "manual" };
@@ -131,23 +135,30 @@ export class WebwriterDictation extends WebwriterTask {
 	};
 	static gradingOptions = ["points", "gradingMethod"];
 
-	/** Expected transcript, saved as an obfuscated attribute. */
+	/** The exact words of the recording, as plain text. */
 	@property({ type: String, reflect: true, useDefault: true, converter: encryptedProperty })
 	accessor transcript = "";
 
-	/** Maximum number of plays per recording. Zero allows unlimited playback. */
+	/** How often learners may play each recording; 0 for unlimited. */
 	@property({ type: Number, attribute: "play-limit", reflect: true, useDefault: true })
 	accessor playLimit = 0;
 
+	/** Ignores capitalization when comparing typed answers. */
 	@property({ type: Boolean, attribute: "ignore-case", reflect: true, useDefault: true })
 	accessor ignoreCase = false;
 
+	/** Ignores punctuation marks when comparing the words. */
 	@property({ type: Boolean, attribute: "ignore-punctuation", reflect: true, useDefault: true })
 	accessor ignorePunctuation = false;
 
+	/** Counts a word of 4 or more letters with one wrong, missing or extra letter as half an error instead of a whole one. */
 	@property({ type: Boolean, attribute: "allow-typos", reflect: true, useDefault: true })
 	accessor allowTypos = false;
 
+	/**
+	 * `partial`: the share of transcript words typed right (missing, extra or changed words are errors); `pass-fail`:
+	 * no errors.
+	 */
 	@property({ type: String, attribute: "grading-method", reflect: true, useDefault: true })
 	accessor gradingMethod: "partial" | "pass-fail" | "self-assess" | "ungraded" = "partial";
 

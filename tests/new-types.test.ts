@@ -204,6 +204,27 @@ describe("new quiz types and variants", function () {
 			await done(gap);
 			assert.equal(gap.checkValidity(), false);
 		});
+
+		it("keeps a gap with choices=\"[]\" typed, and a gap with choices turns the drag-and-drop pool off", async function () {
+			for (const mode of ["dropdown", "drag-and-drop"]) {
+				const gap = mount(`<div><webwriter-gap mode="${mode}" ignore-case>
+					<p slot="prompt">Capitals.</p>
+					<p>France: <webwriter-gap-item choices='["Lyon"]'>Paris</webwriter-gap-item>; Germany: <webwriter-gap-item choices="[]">Berlin</webwriter-gap-item>.</p>
+				</webwriter-gap></div>`).querySelector("webwriter-gap") as Any;
+				await done(gap);
+				const [choiceGap, typedGap] = gap.querySelectorAll("webwriter-gap-item") as NodeListOf<Any>;
+				assert.notExists(gap.shadowRoot.querySelector(".choices"), `${mode}: no pool of answers`);
+				assert.exists(choiceGap.shadowRoot.querySelector("select"), `${mode}: the gap with choices is a dropdown`);
+				assert.exists(typedGap.shadowRoot.querySelector("sl-input"), `${mode}: choices="[]" keeps the gap typed`);
+				assert.notExists(typedGap.shadowRoot.querySelector("select"));
+				const select = choiceGap.shadowRoot.querySelector("select") as HTMLSelectElement;
+				select.value = "Paris";
+				select.dispatchEvent(new Event("change", { bubbles: true }));
+				typedGap.inputAnswer = "berlin";
+				assert.equal(gap.checkAnswer(false), 1, `${mode}: ignore-case applies to the typed gap`);
+				unmount();
+			}
+		});
 	});
 
 	describe("<webwriter-text> Essay / Self-Check", function () {

@@ -1,1961 +1,1238 @@
+<!-- webwriter:metadata:start -->
 # Tasks (`@webwriter/tasks@3.1.3`)
-[License: MIT](LICENSE) | Version: 3.1.3
+[License: MIT](LICENSE) · Version 3.1.3 · `npm install @webwriter/tasks`
 
 Create interactive quizzes with multiple-choice, ordering, free-text, highlighting, and speech tasks.
+<!-- webwriter:metadata:end -->
 
-## Snippets
-[Snippets](https://webwriter.app/docs/snippets/snippets/) are examples and templates using the package's widgets.
+<!-- webwriter:manual:start -->
+Interactive tasks for worksheets, quizzes and self-tests. Each task element is a complete card that goes directly into the document, one after another; items, columns, hints, feedback and grid items are only parts inside a task. Headings and other content may stand between tasks. A task checks itself, unless the document has a `<webwriter-quiz-results>`, which submits and scores the tasks before it as one quiz. Buttons and helper texts follow the `lang` of the task or document, so write only the prompt and content in the learners' language.
 
-| Name | Import Path |
-| :--: | :---------: |
-| Choice | `@webwriter/tasks/snippets/choice.html` |
-| True Or False | `@webwriter/tasks/snippets/true-or-false.html` |
-| Mark | `@webwriter/tasks/snippets/mark.html` |
-| Text | `@webwriter/tasks/snippets/text.html` |
-| Numeric | `@webwriter/tasks/snippets/numeric.html` |
-| Gap | `@webwriter/tasks/snippets/gap.html` |
-| Dictation | `@webwriter/tasks/snippets/dictation.html` |
-| Order | `@webwriter/tasks/snippets/order.html` |
-| Pairing | `@webwriter/tasks/snippets/pairing.html` |
-| Categorize | `@webwriter/tasks/snippets/categorize.html` |
-| Speech | `@webwriter/tasks/snippets/speech.html` |
-| Image | `@webwriter/tasks/snippets/image.html` |
-| Image Placements | `@webwriter/tasks/snippets/image-placements.html` |
-| Drawing | `@webwriter/tasks/snippets/drawing.html` |
-| About Webwriter | `@webwriter/tasks/snippets/about-webwriter.html` |
+## Which task to use
 
+- One or several correct options, true/false, or a survey row by row: `<webwriter-choice>` (`mode`, `grid`).
+- Words to find in a text: `<webwriter-mark>`. Blanks in a text or table: `<webwriter-gap>`.
+- A short typed answer or a written response: `<webwriter-text>`. A number, estimate or date: `<webwriter-numeric>`.
+- Steps in sequence: `<webwriter-order>`. Pairs: `<webwriter-pairing>`. Sorting into groups: `<webwriter-categorize>`.
+- On a picture: click regions or place labels with `<webwriter-image>`; drag pieces onto zones with `<webwriter-image-placements>`; free sketching with `<webwriter-drawing>`.
+- Listening and typing: `<webwriter-dictation>`. Speaking: `<webwriter-speech>`.
 
+## Markup
+
+Every task has the same frame, in this order: an optional `<webwriter-quiz-hint slot="hint">`, then `<p slot="prompt">`, then the answer content, then an optional `<webwriter-quiz-feedback slot="feedback">`. The feedback appears after checking and is the same whatever the learner answered, so explain the answer instead of judging it: never "Correct!" or "Well done". Parts that an answer key refers to need unique `id`s; use readable ones such as `q3-a`. Write `solution`, `markers`, `categories`, `choices` and other JSON attributes as plain JSON, in single quotes (`solution='["s1","s2"]'`) or with `&quot;` as in the examples.
+
+Each task's `grading-method` describes its own scoring methods. Every task also takes `self-assess`, where learners tick the criteria of `rubric` after submitting, and `ungraded`, which gives no score.
+
+## Limits
+
+- `<webwriter-text>` accepts one answer in plain markup. For alternatives, add `use-regex` and write a pattern such as `^(1789|seventeen eighty-nine)$`.
+- Speech grading needs browser speech recognition and a `transcript`; dictation needs an `<audio>` with a `src` and a `transcript`. Without them these tasks give no score.
+- Drawings and open written answers are never checked automatically: use `grading-method="completion"`, `"self-assess"` with a `rubric`, or `"ungraded"`.
+- Older documents contain forms that still work but should not be written: `<webwriter-true-false>`, `<webwriter-grid-item>` as choice grid headers (with `columns` and `rows` on the task) or as categorize answers, pairing items outside the two `<webwriter-pairing-column>` elements, and `distractors` on gap items.
+<!-- webwriter:manual:end -->
+
+<!-- webwriter:reference:start -->
+## Usage
+Each widget is a custom element with a script and a stylesheet. From a CDN:
+
+```html
+<link href="https://cdn.jsdelivr.net/npm/@webwriter/tasks/dist/widgets/webwriter-quiz-results.css" rel="stylesheet">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/tasks/dist/widgets/webwriter-quiz-results.js"></script>
+<webwriter-quiz-results></webwriter-quiz-results>
+```
+
+With a bundler, run `npm install @webwriter/tasks` and import `@webwriter/tasks/widgets/webwriter-quiz-results.js`.
 
 ## `WebwriterQuizHint` (`<webwriter-quiz-hint>`)
-A generic hint element that can be used inside a variety of elements that
-explicitly mention it in their documentation, such as quiz tasks and choice items.
 
-Unless otherwise specified, it should be assigned to the `hint` slot of its
-parent element.
+A hint that learners open on request: `<webwriter-quiz-hint slot="hint">` with one or more `<p>`, the first child
+of a task.
 
-### Usage
+**Slots:**
+- default: One or more `<p>`.
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-quiz-hint.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-quiz-hint.js"></script>
-<webwriter-quiz-hint></webwriter-quiz-hint>
-```
+**Events:** `optionschange`
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
-
-```
-npm install @webwriter/tasks
-```
-
-```html
-<link href="@webwriter/tasks/widgets/webwriter-quiz-hint.css" rel="stylesheet">
-<script type="module" src="@webwriter/tasks/widgets/webwriter-quiz-hint.js"></script>
-<webwriter-quiz-hint></webwriter-quiz-hint>
-```
-
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `localize` | - | - | - | ✗ |
-
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
-
-## Events
-| Name | Description |
-| :--: | :---------: |
-| optionschange | - |
-
-*[Events](https://developer.mozilla.org/en-US/docs/Web/Events) are dispatched by the widget after certain triggers.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public methods, slots, custom CSS properties, or CSS parts.*
-
+**Editing config:** `group: containerinline` · `isolating: true` · `split: line` · `content: p+` · `uninsertable: true` · `label: Hint`
 
 ## `WebwriterQuizFeedback` (`<webwriter-quiz-feedback>`)
-Formatted feedback authored in the feedback slot of a task.
 
-### Usage
+Feedback shown after submitting, the same for every answer: `<webwriter-quiz-feedback slot="feedback">`, the last
+child of a task or of `<webwriter-quiz-results>`.
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-quiz-feedback.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-quiz-feedback.js"></script>
-<webwriter-quiz-feedback></webwriter-quiz-feedback>
-```
+**Slots:**
+- default: Paragraphs, lists and other flow content.
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+**Events:** `optionschange`
 
-```
-npm install @webwriter/tasks
-```
-
-```html
-<link href="@webwriter/tasks/widgets/webwriter-quiz-feedback.css" rel="stylesheet">
-<script type="module" src="@webwriter/tasks/widgets/webwriter-quiz-feedback.js"></script>
-<webwriter-quiz-feedback></webwriter-quiz-feedback>
-```
-
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `localize` | - | - | - | ✗ |
-
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
-
-## Events
-| Name | Description |
-| :--: | :---------: |
-| optionschange | - |
-
-*[Events](https://developer.mozilla.org/en-US/docs/Web/Events) are dispatched by the widget after certain triggers.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public methods, slots, custom CSS properties, or CSS parts.*
-
-
-## `WebwriterTrueFalse` (`<webwriter-true-false>`)
-Legacy true/false element kept for backwards compatibility with existing documents.
-New true/false tasks use `<webwriter-choice mode="true-false">`.
-
-### Usage
-
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-true-false.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-true-false.js"></script>
-<webwriter-true-false></webwriter-true-false>
-```
-
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
-
-```
-npm install @webwriter/tasks
-```
-
-```html
-<link href="@webwriter/tasks/widgets/webwriter-true-false.css" rel="stylesheet">
-<script type="module" src="@webwriter/tasks/widgets/webwriter-true-false.js"></script>
-<webwriter-true-false></webwriter-true-false>
-```
-
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `WebwriterTrueFalse.options` | `object` | - | `{ ...WebwriterTask.options, gradingMethod: { type: "select", label: (widget: { msg: MsgFn }) => widget.msg("Grading Method"), options: [ { value: "pass-fail", label: (widget: { msg: MsgFn }) => widget.msg("Exact match"), description: (widget: { msg: MsgFn }) => widget.msg("Full credit for selecting the correct option."), }, selfAssessmentOption, { value: "ungraded", label: (widget: { msg: MsgFn }) => widget.msg("Ungraded"), description: (widget: { msg: MsgFn }) => widget.msg("Responses are recorded without scoring."), }, ], }, }` | ✗ |
-| `WebwriterTrueFalse.gradingOptions` | `readonly string[]` | The options that the points in the top row open: the score and how answers earn it. | `["points", "gradingMethod"]` | ✗ |
-| `gradingMethod` (`grading-method`) | `TrueFalseGradingMethod` | Whether responses are scored (`pass-fail`) or left ungraded (`ungraded`). | `"pass-fail"` | ✓ |
-| `solution` (`solution`) | `TrueFalse` | The value counting as correct.<br><br>- `true`: The statement is true.<br>- `false`: The statement is false. | `"true"` | ✓ |
-| `WebwriterTrueFalse.actions` | `object` | - | `{}` | ✗ |
-| `WebwriterTrueFalse.signals` | `object` | Public signals for other widgets: `score` (0 to 1) and `complete` (submitted). | `{ score: { shape: "number", label: { _: "Score" }, description: { _: "Share of points reached from 0 to 1 (0 before submitting)." }, }, complete: { shape: "boolean", label: { _: "Submitted" }, description: { _: "True once the task has been submitted." }, }, }` | ✗ |
-| `label` (`label`) | `string` | The label of the task in its top row. Without it, the label is the task’s position in its group. | `""` | ✓ |
-| `points` (`points`) | `number` | The maximum score for this task. | `1` | ✓ |
-| `hideScoring` (`hide-scoring`) | `boolean` | Hide the grading badge and point values on this task. | `false` | ✓ |
-| `rubric` (`rubric`) | `string` | Newline-separated self-assessment criteria. | `""` | ✓ |
-| `feedback` (`feedback`) | `string` | - | `""` | ✓ |
-| `localize` | - | - | - | ✗ |
-
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
-
-## Methods
-| Name | Description | Parameters |
-| :--: | :---------: | :-------: |
-| `checkValidity` | - | -
-| `reset` | - | -
-| `checkAnswer` | - | `detailedFeedback: boolean`
-
-*[Methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Method_definitions) allow programmatic access to the widget.*
-
-## Events
-| Name | Description |
-| :--: | :---------: |
-| optionschange | - |
-
-*[Events](https://developer.mozilla.org/en-US/docs/Web/Events) are dispatched by the widget after certain triggers.*
-
-## CSS parts
-| Name | Description |
-| :--: | :---------: |
-| card | The card that holds the task. |
-| title | The generated task label ("#1"). |
-| prompt | The prompt of the task. |
-| answer | The area with the answer controls. |
-| result | The correctness and points shown after submitting. |
-| feedback | The author's feedback in a popover. |
-
-*[CSS parts](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_shadow_parts) allow freely styling internals of the widget with CSS.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public slots, or custom CSS properties.*
-
+**Editing config:** `split: line` · `content: flow+` · `uninsertable: true` · `label: Feedback`
 
 ## `WebwriterChoice` (`<webwriter-choice>`)
-An answer where learners pick one or more options, or decide true vs. false.
 
-Author at least two `<webwriter-choice-item>` children in the default slot.
-True/False mode shows its own two answers.
+A selection task: learners pick one option (`mode="single"`), any number (`multiple`, the default) or True or False
+(`true-false`), or answer per row of a table (`grid`). After the prompt, author two or more
+`<webwriter-choice-item id="…">` options, with the correct IDs in `solution`; `randomize-order` shuffles them.
+True-false: the prompt is the statement, followed by two empty items.
 
-Conversion: the options can be converted to a `ul` (the solution is not carried over), and a `ul`
-or `ol` becomes a single-choice task with one option per list item and no option marked correct.
-A one-item list gets a blank second option.
+Grid: `<webwriter-choice-column id="…">` children (the choices), then `<webwriter-choice-row id="…">` children (the
+statements). With `grading-method="ungraded"` and no `solution`, a grid is a survey or rating scale.
 
-### Usage
+| Name (Attribute Name) | Type | Description | Default |
+| :-- | :-- | :-- | :-- |
+| `mode` | `"single" \| "multiple" \| "true-false"` | `multiple`: any number of options, in a grid per row; `single`: one (only the first correct option counts), in a grid one column per row, so use it when each row has one answer; `true-false`: True and False buttons, not in a grid. | `"multiple"` |
+| `gradingMethod` (`grading-method`) | `"pass-fail" \| "partial" \| "partial-cell" \| "self-assess" \| "ungraded" \| "accuracy"` | `pass-fail`: all or nothing; `partial`: right choices add, wrong ones subtract (in a grid, credit per correct row); `partial-cell`: credit per cell, in multi-select grids; `accuracy`: legacy. | `"pass-fail"` |
+| `solution` | `{ [id: string]: boolean } \| Record<string, string[]>` | JSON answer key: `{"a":true,"c":true}` by option ID; true-false `{"true":true}` or `{"false":true}` (default true); grid `{"row-1":["col-2"]}`, from row ID to column IDs. | `{}` |
+| `ungraded` | `boolean` | Grid only: the same as `grading-method="ungraded"`, which is preferred; the two stay in sync. | `false` |
+| `grid` | `boolean` | Shows the task as a table, built from the children that the element description names. | `false` |
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-choice.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-choice.js"></script>
-<webwriter-choice></webwriter-choice>
-```
+**Shared attributes:** `label`, `points`, `hide-scoring`, `rubric` (see Shared attributes).
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+**Legacy attributes:** `feedback` (read in old documents; do not use them).
 
-```
-npm install @webwriter/tasks
-```
+**Signals:**
+- `score` (number): Share of the points reached, 0 to 1; 0 until submitted and when ungraded.
+- `complete` (boolean): Whether the task was submitted.
 
-```html
-<link href="@webwriter/tasks/widgets/webwriter-choice.css" rel="stylesheet">
-<script type="module" src="@webwriter/tasks/widgets/webwriter-choice.js"></script>
-<webwriter-choice></webwriter-choice>
-```
+**Properties:**
+- `signals`: The published signals that `static signals` declares.
 
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `WebwriterChoice.actions` | `object` | - | `{ ...WebwriterTask.actions, addOption: { label: (widget: { msg: MsgFn }) => widget.msg("Add Option") }, }` | ✗ |
-| `WebwriterChoice.convertFrom` | `object` | - | `{ ul: "loadList", ol: "loadList" }` | ✗ |
-| `WebwriterChoice.convertTo` | `object` | - | `{ ul: "toList" }` | ✗ |
-| `WebwriterChoice.options` | `object` | - | `{ ...WebwriterTask.options, "mode": { type: "select", options: [ { value: "single", label: (widget: { msg: MsgFn }) => widget.msg("Single choice", { id: "s9daa676c05ab2a68" }) }, { value: "multiple", label: (widget: { msg: MsgFn }) => widget.msg("Multiple Choice") }, { value: "true-false", label: (widget: { msg: MsgFn }) => widget.msg("True/False") }, ], label: (widget: { msg: MsgFn }) => widget.msg("Mode"), }, randomizeOrder: { type: "boolean", label: (widget: { msg: MsgFn }) => widget.msg("Randomize Order") }, gradingMethod: { type: "select", options: [ { value: "pass-fail", label: (widget: { msg: MsgFn }) => widget.msg("All or nothing"), description: (widget: { msg: MsgFn }) => widget.msg("Full credit only if every right option and no wrong option is selected."), }, { value: "partial", label: (widget: { msg: MsgFn }) => widget.msg("Partial (penalize wrong)"), description: (widget: { msg: MsgFn }) => widget.msg("Right selections add credit; wrong selections subtract from it (min. 0)."), }, selfAssessmentOption, { value: "ungraded", label: (widget: { msg: MsgFn }) => widget.msg("Ungraded"), description: (widget: { msg: MsgFn }) => widget.msg("Responses are recorded without scoring."), }, ], label: (widget: { msg: MsgFn }) => widget.msg("Grading Method"), }, }` | ✗ |
-| `WebwriterChoice.gradingOptions` | `readonly string[]` | The options that the points in the top row open: the score and how answers earn it. | `["points", "gradingMethod"]` | ✗ |
-| `WebwriterChoice.options` | `object` | - | `{ ...WebwriterTask.options, "mode": { type: "select", options: [ { value: "single", label: (widget: { msg: MsgFn }) => widget.msg("Single choice", { id: "s9daa676c05ab2a68" }) }, { value: "multiple", label: (widget: { msg: MsgFn }) => widget.msg("Multiple Choice") }, { value: "true-false", label: (widget: { msg: MsgFn }) => widget.msg("True/False") }, ], label: (widget: { msg: MsgFn }) => widget.msg("Mode"), }, randomizeOrder: { type: "boolean", label: (widget: { msg: MsgFn }) => widget.msg("Randomize Order") }, gradingMethod: { type: "select", options: [ { value: "pass-fail", label: (widget: { msg: MsgFn }) => widget.msg("All or nothing"), description: (widget: { msg: MsgFn }) => widget.msg("Full credit only if every right option and no wrong option is selected."), }, { value: "partial", label: (widget: { msg: MsgFn }) => widget.msg("Partial (penalize wrong)"), description: (widget: { msg: MsgFn }) => widget.msg("Right selections add credit; wrong selections subtract from it (min. 0)."), }, selfAssessmentOption, { value: "ungraded", label: (widget: { msg: MsgFn }) => widget.msg("Ungraded"), description: (widget: { msg: MsgFn }) => widget.msg("Responses are recorded without scoring."), }, ], label: (widget: { msg: MsgFn }) => widget.msg("Grading Method"), }, }` | ✗ |
-| `WebwriterChoice.actions` | `object` | - | `{ ...WebwriterTask.actions, addOption: { label: (widget: { msg: MsgFn }) => widget.msg("Add Option") }, }` | ✗ |
-| `mode` (`mode`) | `"single" \| "multiple" \| "true-false"` | How many options learners may select, or `true-false` tiles. Multiple choice is the default.<br><br>- `multiple`: Any number of options can be selected.<br>- `single`: Exactly one option can be selected.<br>- `true-false`: Built-in True / False tiles. | `"multiple"` | ✓ |
-| `gradingMethod` (`grading-method`) | `ChoiceGradingMethod \| ChoiceGridGrading` | How the score of this answer is calculated.<br><br>- `pass-fail`: Full score only if exactly the correct options are selected.<br>- `partial`: Correct selections earn credit, wrong ones subtract from it. | `"pass-fail"` | ✓ |
-| `solution` (`solution`) | `ChoiceSolution \| ChoiceGridSolution` | The options counting as correct, as a map from option ID (or `"true"`/`"false"`) to whether it has to be selected.<br>It is obfuscated in the markup so that learners cannot read it directly. | `{}` | ✓ |
-| `WebwriterChoice.gridActions` | `object` | - | `{ ...WebwriterTask.actions, addRow: { label: (widget: { msg: MsgFn }) => widget.msg("Add Row") }, addColumn: { label: (widget: { msg: MsgFn }) => widget.msg("Add Column") }, }` | ✗ |
-| `ungraded` (`ungraded`) | `boolean` | When true, no answer key is stored or graded (for survey / rating / Likert scales). | `false` | ✓ |
-| `columns` | - | - | - | ✗ |
-| `rows` | - | - | - | ✗ |
-| `grid` (`grid`) | `boolean` | - | `false` | ✓ |
-| `WebwriterChoice.signals` | `object` | Public signals for other widgets: `score` (0 to 1) and `complete` (submitted). | `{ score: { shape: "number", label: { _: "Score" }, description: { _: "Share of points reached from 0 to 1 (0 before submitting)." }, }, complete: { shape: "boolean", label: { _: "Submitted" }, description: { _: "True once the task has been submitted." }, }, }` | ✗ |
-| `label` (`label`) | `string` | The label of the task in its top row. Without it, the label is the task’s position in its group. | `""` | ✓ |
-| `points` (`points`) | `number` | The maximum score for this task. | `1` | ✓ |
-| `hideScoring` (`hide-scoring`) | `boolean` | Hide the grading badge and point values on this task. | `false` | ✓ |
-| `rubric` (`rubric`) | `string` | Newline-separated self-assessment criteria. | `""` | ✓ |
-| `feedback` (`feedback`) | `string` | - | `""` | ✓ |
-| `localize` | - | - | - | ✗ |
+**Slots:**
+- default: The `<webwriter-choice-item>` options, or in a grid the columns and rows.
+- `prompt`: Required: one `<p>` with the question or instruction.
+- `hint`: Optional `<webwriter-quiz-hint>` as the first child.
+- `feedback`: Optional `<webwriter-quiz-feedback>` as the last child.
 
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
+**Events:** `optionschange`
 
-## Methods
-| Name | Description | Parameters |
-| :--: | :---------: | :-------: |
-| `checkValidity` | - | -
-| `checkAnswer` | - | `detailedFeedback: boolean`
-| `reset` | - | -
-| `showScore` | - | `score: number | undefined`, `submitted=score !== undefined`
+**CSS parts:**
+- `card`: The card that holds the task.
+- `title`: The generated task label ("#1").
+- `prompt`: The prompt of the task.
+- `answer`: The area with the answer controls.
+- `result`: The correctness and points shown after submitting.
+- `feedback`: The author's feedback in a popover.
 
-*[Methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Method_definitions) allow programmatic access to the widget.*
+**Methods:** `checkValidity()`, `checkAnswer(detailedFeedback)`, `reset()`, `showScore(score, submitted)`
 
-## Events
-| Name | Description |
-| :--: | :---------: |
-| optionschange | - |
-
-*[Events](https://developer.mozilla.org/en-US/docs/Web/Events) are dispatched by the widget after certain triggers.*
-
-## CSS parts
-| Name | Description |
-| :--: | :---------: |
-| card | The card that holds the task. |
-| title | The generated task label ("#1"). |
-| prompt | The prompt of the task. |
-| answer | The area with the answer controls. |
-| result | The correctness and points shown after submitting. |
-| feedback | The author's feedback in a popover. |
-
-*[CSS parts](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_shadow_parts) allow freely styling internals of the widget with CSS.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public slots, or custom CSS properties.*
-
+**Editing config:** `category: Select` · `isolating: true` · `uninsertable: true` · `split: line` · `content: webwriter-quiz-hint? p (webwriter-choice-item{2,} \| webwriter-choice-column+ webwriter-choice-row+ webwriter-grid-item*) webwriter-quiz-feedback?` · `resize: inline` · `label: Single/Multiple Choice`
 
 ## `WebwriterChoiceColumn` (`<webwriter-choice-column>`)
-An editable column label in a Choice grid.
 
-### Usage
+One choice of a `<webwriter-choice grid>`, shown as a column header, such as "Agree": a direct child with a unique
+`id` and one `<p>`. Columns come before the rows, in display order.
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-choice-column.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-choice-column.js"></script>
-<webwriter-choice-column></webwriter-choice-column>
-```
+**Shared attributes:** `placeholder` (see Shared attributes).
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+**Slots:**
+- default: One block such as `<p>`.
 
-```
-npm install @webwriter/tasks
-```
+**Events:** `optionschange`
 
-```html
-<link href="@webwriter/tasks/widgets/webwriter-choice-column.css" rel="stylesheet">
-<script type="module" src="@webwriter/tasks/widgets/webwriter-choice-column.js"></script>
-<webwriter-choice-column></webwriter-choice-column>
-```
-
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `selectionStates` | - | - | - | ✗ |
-| `WebwriterChoiceColumn.scopedElements` | `object` | - | `{ "sl-icon": SlIcon }` | ✗ |
-| `placeholder` (`placeholder`) | `string` | Placeholder label shown inside an empty item in edit mode. | `""` | ✗ |
-| `localize` | - | - | - | ✗ |
-
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
-
-## Events
-| Name | Description |
-| :--: | :---------: |
-| optionschange | - |
-
-*[Events](https://developer.mozilla.org/en-US/docs/Web/Events) are dispatched by the widget after certain triggers.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public methods, slots, custom CSS properties, or CSS parts.*
-
+**Editing config:** `isolating: false` · `split: self` · `resize: inline` · `content: (flow \| img \| widget \| widgetinline)` · `uninsertable: true` · `propagateEvents: mousedown, keydown, keypress, keyup, beforeinput, input, compositionstart, compositionupdate, compositionend` · `label: Choice column`
 
 ## `WebwriterChoiceRow` (`<webwriter-choice-row>`)
-An editable row label in a Choice grid.
 
-### Usage
+One statement of a `<webwriter-choice grid>`, shown as a row header: a direct child with a unique `id` and one
+`<p>`, after all columns, in display order.
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-choice-row.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-choice-row.js"></script>
-<webwriter-choice-row></webwriter-choice-row>
-```
+**Shared attributes:** `placeholder` (see Shared attributes).
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+**Slots:**
+- default: One block such as `<p>`.
 
-```
-npm install @webwriter/tasks
-```
+**Events:** `optionschange`
 
-```html
-<link href="@webwriter/tasks/widgets/webwriter-choice-row.css" rel="stylesheet">
-<script type="module" src="@webwriter/tasks/widgets/webwriter-choice-row.js"></script>
-<webwriter-choice-row></webwriter-choice-row>
-```
-
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `selectionStates` | - | - | - | ✗ |
-| `WebwriterChoiceRow.scopedElements` | `object` | - | `{ "sl-icon": SlIcon }` | ✗ |
-| `placeholder` (`placeholder`) | `string` | Placeholder label shown inside an empty item in edit mode. | `""` | ✗ |
-| `localize` | - | - | - | ✗ |
-
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
-
-## Events
-| Name | Description |
-| :--: | :---------: |
-| optionschange | - |
-
-*[Events](https://developer.mozilla.org/en-US/docs/Web/Events) are dispatched by the widget after certain triggers.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public methods, slots, custom CSS properties, or CSS parts.*
-
+**Editing config:** `isolating: false` · `split: self` · `resize: block` · `content: (flow \| img \| widget \| widgetinline)` · `uninsertable: true` · `propagateEvents: mousedown, keydown, keypress, keyup, beforeinput, input, compositionstart, compositionupdate, compositionend` · `label: Choice row`
 
 ## `WebwriterChoiceItem` (`<webwriter-choice-item>`)
-A single option of a `<webwriter-choice>`.
 
-It must be assigned to the default slot of its parent element. Options have no hints of their
-own; a hint on an option from an earlier version stays in the markup but is not shown.
+One option of a `<webwriter-choice>`: a direct child with a unique `id`, which the task's `solution` refers to, and
+one block of content, usually a `<p>`. Options take no hints.
 
-### Usage
+| Name (Attribute Name) | Type | Description | Default |
+| :-- | :-- | :-- | :-- |
+| `feedbackSelected` (`feedback-selected`) | `string` | Plain-text feedback shown under this option after submitting if the learner selected it. In a quiz, only with `detailed-feedback`. | `""` |
+| `feedbackNotSelected` (`feedback-not-selected`) | `string` | Plain-text feedback shown under this option after submitting if the learner did not select it. In a quiz, only with `detailed-feedback`. | `""` |
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-choice-item.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-choice-item.js"></script>
-<webwriter-choice-item></webwriter-choice-item>
-```
+**Slots:**
+- default: One block such as `<p>`.
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+**Events:** `optionschange`
 
-```
-npm install @webwriter/tasks
-```
-
-```html
-<link href="@webwriter/tasks/widgets/webwriter-choice-item.css" rel="stylesheet">
-<script type="module" src="@webwriter/tasks/widgets/webwriter-choice-item.js"></script>
-<webwriter-choice-item></webwriter-choice-item>
-```
-
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `WebwriterChoiceItem.options` | `Record<string, Declared<OptionDeclaration>>` | - | `{ feedbackSelected: { type: "string", label: (widget: { msg: MsgFn }) => widget.msg("Feedback if selected") }, feedbackNotSelected: { type: "string", label: (widget: { msg: MsgFn }) => widget.msg("Feedback if not selected") }, }` | ✗ |
-| `feedbackSelected` (`feedback-selected`) | `string` | The feedback shown after submitting if learners selected this option. | `""` | ✓ |
-| `feedbackNotSelected` (`feedback-not-selected`) | `string` | The feedback shown after submitting if learners did not select this option. | `""` | ✓ |
-| `localize` | - | - | - | ✗ |
-
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
-
-## Events
-| Name | Description |
-| :--: | :---------: |
-| optionschange | - |
-
-*[Events](https://developer.mozilla.org/en-US/docs/Web/Events) are dispatched by the widget after certain triggers.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public methods, slots, custom CSS properties, or CSS parts.*
-
+**Editing config:** `isolating: false` · `split: self` · `content: webwriter-quiz-hint? (flow \| img \| widget \| widgetinline)` · `uninsertable: true` · `label: Choice Item`
 
 ## `WebwriterOrder` (`<webwriter-order>`)
-An answer where learners drag items into the correct order.
 
-The items must be `<webwriter-order-item>` elements assigned to the default
-slot.
+A sequencing task: learners drag or move the items into the correct order; they see them shuffled. After the
+prompt, author two or more `<webwriter-order-item id="…">` children in their correct order and list the same IDs in
+`solution`. Without `solution`, the authored order counts.
 
-Conversion: the items can be converted to an `ol` in their correct order.
+| Name (Attribute Name) | Type | Description | Default |
+| :-- | :-- | :-- | :-- |
+| `direction` | `"ascending" \| "descending"` | `ascending`: the top position is 1 (or A, I); `descending`: the top position has the highest number, as in a ranking from last to first. | `"ascending"` |
+| `numberingStyle` (`numbering-style`) | `"none" \| "numeric" \| "alphabetic" \| "roman"` | Position labels: `numeric` 1. 2. 3., `alphabetic` A. B. C., `roman` I. II. III., or `none`. | `"numeric"` |
+| `gradingMethod` (`grading-method`) | `"pass-fail" \| "partial-position" \| "partial-relative" \| "self-assess" \| "ungraded"` | `pass-fail`: every item in place; `partial-position`: credit per item in its place; `partial-relative` (legacy `partial-sequence`): credit per pair of items in the right order. | `"pass-fail"` |
+| `acceptReverse` (`accept-reverse`) | `boolean` | Whether the reversed sequence also counts as correct, for sequences that may be read in either direction. | `false` |
+| `solution` | `string[]` | JSON array of the item IDs in their correct order, such as `["step-1","step-2","step-3"]`. Omit it to make the authored order correct; `[]` accepts nothing. | `[]` |
 
-### Usage
+**Shared attributes:** `label`, `points`, `hide-scoring`, `rubric` (see Shared attributes).
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-order.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-order.js"></script>
-<webwriter-order></webwriter-order>
-```
+**Legacy attributes:** `feedback` (read in old documents; do not use them).
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+**Signals:**
+- `score` (number): Share of the points reached, 0 to 1; 0 until submitted and when ungraded.
+- `complete` (boolean): Whether the task was submitted.
 
-```
-npm install @webwriter/tasks
-```
+**Properties:**
+- `signals`: The published signals that `static signals` declares.
 
-```html
-<link href="@webwriter/tasks/widgets/webwriter-order.css" rel="stylesheet">
-<script type="module" src="@webwriter/tasks/widgets/webwriter-order.js"></script>
-<webwriter-order></webwriter-order>
-```
+**Slots:**
+- default: The `<webwriter-order-item>` children.
+- `prompt`: Required: one `<p>` with the question or instruction.
+- `hint`: Optional `<webwriter-quiz-hint>` as the first child.
+- `feedback`: Optional `<webwriter-quiz-feedback>` as the last child.
 
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `WebwriterOrder.shadowRootOptions` | `ShadowRootInit` | - | `{ ...WebwriterTask.shadowRootOptions, slotAssignment: "manual" }` | ✗ |
-| `WebwriterOrder.actions` | `object` | - | `{ ...WebwriterTask.actions, addOption: { label: (widget: { msg: MsgFn }) => widget.msg("Add item") }, }` | ✗ |
-| `WebwriterOrder.convertTo` | `object` | - | `{ ol: "toList" }` | ✗ |
-| `WebwriterOrder.options` | `object` | - | `{ ...WebwriterTask.options, "direction": { type: "select", label: (widget: { msg: MsgFn }) => widget.msg("Direction"), options: [ { value: "ascending", label: (widget: { msg: MsgFn }) => widget.msg("Ascending") }, { value: "descending", label: (widget: { msg: MsgFn }) => widget.msg("Descending") }, ], description: (widget: { msg: MsgFn }) => widget.msg("The order direction to use."), }, numberingStyle: { type: "select", label: (widget: { msg: MsgFn }) => widget.msg("Numbering"), options: [ { value: "none", label: (widget: { msg: MsgFn }) => widget.msg("None") }, { value: "numeric", label: (widget: { msg: MsgFn }) => widget.msg("Numeric") }, { value: "alphabetic", label: (widget: { msg: MsgFn }) => widget.msg("Alphabetic") }, { value: "roman", label: (widget: { msg: MsgFn }) => widget.msg("Roman") }, ], description: (widget: { msg: MsgFn }) => widget.msg("The numbering style to use."), }, gradingMethod: { type: "select", label: (widget: { msg: MsgFn }) => widget.msg("Grading"), options: [ { value: "pass-fail", label: (widget: { msg: MsgFn }) => widget.msg("Exact order only"), description: (widget: { msg: MsgFn }) => widget.msg("Full credit only if every item is in its exact position."), }, { value: "partial-position", label: (widget: { msg: MsgFn }) => widget.msg("Correct positions"), description: (widget: { msg: MsgFn }) => widget.msg("Credit for each item placed in its exact slot."), }, { value: "partial-relative", label: (widget: { msg: MsgFn }) => widget.msg("Relative order"), description: (widget: { msg: MsgFn }) => widget.msg("Credit for each pair of items ordered correctly relative to each other."), }, selfAssessmentOption, { value: "ungraded", label: (widget: { msg: MsgFn }) => widget.msg("Ungraded"), description: (widget: { msg: MsgFn }) => widget.msg("Responses are recorded without scoring."), }, ], }, acceptReverse: { type: "boolean", label: (widget: { msg: MsgFn }) => widget.msg("Accept reverse order"), }, }` | ✗ |
-| `WebwriterOrder.gradingOptions` | `readonly string[]` | The options that the points in the top row open: the score and how answers earn it. | `["points", "gradingMethod"]` | ✗ |
-| `direction` (`direction`) | `OrderDirection` | The direction in which the items are numbered.<br><br>- `ascending`: The first item carries the lowest position.<br>- `descending`: The first item carries the highest position. | `"ascending"` | ✓ |
-| `numberingStyle` (`numbering-style`) | `OrderNumberingStyle` | How the position of each item is labelled.<br><br>- `none`: No position is shown.<br>- `numeric`: Arabic numerals (1., 2., 3., ...).<br>- `alphabetic`: Latin letters (A., B., C., ...).<br>- `roman`: Roman numerals (I., II., III., ...). | `"numeric"` | ✓ |
-| `gradingMethod` (`grading-method`) | `OrderGradingMethod` | How the score of this answer is calculated.<br><br>- `pass-fail`: Full score only if every item is in its correct position.<br>- `partial-position`: Credit for each item in its correct position.<br>- `partial-relative`: Credit for each pair in the correct relative order.<br>- `ungraded`: Record responses without scoring. | `"pass-fail"` | ✓ |
-| `acceptReverse` (`accept-reverse`) | `boolean` | Whether reversing the solution sequence also counts as correct. | `false` | ✓ |
-| `solution` (`solution`) | `OrderSolution` | The IDs of the items in their correct order. It is obfuscated in the markup so that learners cannot read it directly. | `[]` | ✓ |
-| `WebwriterOrder.signals` | `object` | Public signals for other widgets: `score` (0 to 1) and `complete` (submitted). | `{ score: { shape: "number", label: { _: "Score" }, description: { _: "Share of points reached from 0 to 1 (0 before submitting)." }, }, complete: { shape: "boolean", label: { _: "Submitted" }, description: { _: "True once the task has been submitted." }, }, }` | ✗ |
-| `label` (`label`) | `string` | The label of the task in its top row. Without it, the label is the task’s position in its group. | `""` | ✓ |
-| `points` (`points`) | `number` | The maximum score for this task. | `1` | ✓ |
-| `hideScoring` (`hide-scoring`) | `boolean` | Hide the grading badge and point values on this task. | `false` | ✓ |
-| `rubric` (`rubric`) | `string` | Newline-separated self-assessment criteria. | `""` | ✓ |
-| `feedback` (`feedback`) | `string` | - | `""` | ✓ |
-| `localize` | - | - | - | ✗ |
+**Events:** `optionschange`
 
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
+**CSS parts:**
+- `card`: The card that holds the task.
+- `title`: The generated task label ("#1").
+- `prompt`: The prompt of the task.
+- `answer`: The area with the answer controls.
+- `result`: The correctness and points shown after submitting.
+- `feedback`: The author's feedback in a popover.
 
-## Methods
-| Name | Description | Parameters |
-| :--: | :---------: | :-------: |
-| `checkValidity` | - | -
-| `reset` | - | -
-| `checkAnswer` | - | `detailedFeedback=false`
+**Methods:** `checkValidity()`, `reset()`, `checkAnswer(detailedFeedback)`
 
-*[Methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Method_definitions) allow programmatic access to the widget.*
-
-## Events
-| Name | Description |
-| :--: | :---------: |
-| optionschange | - |
-
-*[Events](https://developer.mozilla.org/en-US/docs/Web/Events) are dispatched by the widget after certain triggers.*
-
-## CSS parts
-| Name | Description |
-| :--: | :---------: |
-| card | The card that holds the task. |
-| title | The generated task label ("#1"). |
-| prompt | The prompt of the task. |
-| answer | The area with the answer controls. |
-| result | The correctness and points shown after submitting. |
-| feedback | The author's feedback in a popover. |
-
-*[CSS parts](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_shadow_parts) allow freely styling internals of the widget with CSS.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public slots, or custom CSS properties.*
-
+**Editing config:** `uninsertable: true` · `isolating: true` · `split: line` · `content: webwriter-quiz-hint? p webwriter-order-item{2,} webwriter-quiz-feedback?` · `resize: inline` · `label: Sequence`
 
 ## `WebwriterOrderItem` (`<webwriter-order-item>`)
-A single item of a `<webwriter-order>`.
 
-It must be assigned to the default slot of its parent element. Items have no hints of their
-own; a hint on an item from an earlier version stays in the markup but is not shown.
+One item of a `<webwriter-order>`: a direct child with a unique `id`, which the task's `solution` refers to, and
+one block of content, usually a `<p>`. Items take no hints.
 
-### Usage
+**Slots:**
+- default: One block such as `<p>`.
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-order-item.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-order-item.js"></script>
-<webwriter-order-item></webwriter-order-item>
-```
+**Events:** `optionschange`
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
-
-```
-npm install @webwriter/tasks
-```
-
-```html
-<link href="@webwriter/tasks/widgets/webwriter-order-item.css" rel="stylesheet">
-<script type="module" src="@webwriter/tasks/widgets/webwriter-order-item.js"></script>
-<webwriter-order-item></webwriter-order-item>
-```
-
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `localize` | - | - | - | ✗ |
-
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
-
-## Events
-| Name | Description |
-| :--: | :---------: |
-| optionschange | - |
-
-*[Events](https://developer.mozilla.org/en-US/docs/Web/Events) are dispatched by the widget after certain triggers.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public methods, slots, custom CSS properties, or CSS parts.*
-
+**Editing config:** `isolating: false` · `split: self` · `content: webwriter-quiz-hint? (flow \| img \| widget \| widgetinline)` · `uninsertable: true` · `label: Sequence item`
 
 ## `WebwriterSpeech` (`<webwriter-speech>`)
-An answer where learners record a spoken response.
 
-### Usage
+A speaking task: learners record a spoken answer. With `transcript`, browser speech recognition compares their
+words with it (not every browser supports it). For free speaking, use `grading-method="self-assess"` with a
+`rubric`, or `"ungraded"`. It needs only the prompt as content.
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-speech.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-speech.js"></script>
-<webwriter-speech></webwriter-speech>
-```
+| Name (Attribute Name) | Type | Description | Default |
+| :-- | :-- | :-- | :-- |
+| `speechLanguage` (`speech-language`) | `string` | BCP 47 language of the expected speech, such as `en-GB` or `fr`. Defaults to the `lang` of the task or document. | `""` |
+| `transcript` | `string` | The words learners are expected to say, as plain text; needed for automatic grading. | `""` |
+| `required` | `boolean` | Learners have to record something before they can submit. | `false` |
+| `src` | `string \| null` | URL of a learner recording to show as the answer already given. Rarely needed. | `null` |
+| `solution` | `string` | Optional model recording, an audio URL or data URL, played to learners after submitting. Usually recorded in the editor. | `""` |
+| `gradingMethod` (`grading-method`) | `"transcript" \| "partial" \| "ungraded" \| "self-assess"` | `transcript`: full points if the recognized words match `transcript`, ignoring case and punctuation; `partial`: credit per word. | `"transcript"` |
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+**Shared attributes:** `label`, `points`, `hide-scoring`, `rubric` (see Shared attributes).
 
-```
-npm install @webwriter/tasks
-```
+**Legacy attributes:** `feedback` (read in old documents; do not use them).
 
-```html
-<link href="@webwriter/tasks/widgets/webwriter-speech.css" rel="stylesheet">
-<script type="module" src="@webwriter/tasks/widgets/webwriter-speech.js"></script>
-<webwriter-speech></webwriter-speech>
-```
+**Signals:**
+- `score` (number): Share of the points reached, 0 to 1; 0 until submitted and when ungraded.
+- `complete` (boolean): Whether the task was submitted.
 
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `WebwriterSpeech.options` | `object` | - | `{ ...WebwriterTask.options, required: { type: "boolean", label: (widget: WebwriterSpeech) => widget.msg("Require a recording before submitting"), }, gradingMethod: { type: "select", label: (widget: { msg: MsgFn }) => widget.msg("Grading Method"), options: [ { value: "transcript", label: (widget: { msg: MsgFn }) => widget.msg("Match transcript"), description: (widget: { msg: MsgFn }) => widget.msg("Full credit when the spoken words match the reference transcript."), }, { value: "partial", label: (widget: { msg: MsgFn }) => widget.msg("Partial credit"), description: (widget: { msg: MsgFn }) => widget.msg("Give credit word by word, with deductions for missing, extra, or changed words."), }, selfAssessmentOption, { value: "ungraded", label: (widget: { msg: MsgFn }) => widget.msg("Ungraded"), description: (widget: { msg: MsgFn }) => widget.msg("Shows the optional sample for comparison without scoring."), }, ], }, }` | ✗ |
-| `WebwriterSpeech.gradingOptions` | `readonly string[]` | The options that the points in the top row open: the score and how answers earn it. | `["points", "gradingMethod"]` | ✗ |
-| `speechLanguage` (`speech-language`) | `string` | Language used for speech recognition. Defaults to the task's language. | `""` | ✓ |
-| `transcript` (`transcript`) | `string` | Text expected from the learner, saved with the reference recording. | `""` | ✓ |
-| `required` (`required`) | `boolean` | - | `false` | ✓ |
-| `src` (`src`) | `string \| null` | An existing learner recording URL supplied by the document. | `null` | ✓ |
-| `solution` (`solution`) | `string` | Optional reference recording authored in edit mode. | `""` | ✓ |
-| `gradingMethod` (`grading-method`) | `"transcript" \| "partial" \| "ungraded" \| "self-assess"` | - | `"transcript"` | ✓ |
-| `WebwriterSpeech.actions` | `object` | - | `{}` | ✗ |
-| `WebwriterSpeech.signals` | `object` | Public signals for other widgets: `score` (0 to 1) and `complete` (submitted). | `{ score: { shape: "number", label: { _: "Score" }, description: { _: "Share of points reached from 0 to 1 (0 before submitting)." }, }, complete: { shape: "boolean", label: { _: "Submitted" }, description: { _: "True once the task has been submitted." }, }, }` | ✗ |
-| `label` (`label`) | `string` | The label of the task in its top row. Without it, the label is the task’s position in its group. | `""` | ✓ |
-| `points` (`points`) | `number` | The maximum score for this task. | `1` | ✓ |
-| `hideScoring` (`hide-scoring`) | `boolean` | Hide the grading badge and point values on this task. | `false` | ✓ |
-| `rubric` (`rubric`) | `string` | Newline-separated self-assessment criteria. | `""` | ✓ |
-| `feedback` (`feedback`) | `string` | - | `""` | ✓ |
-| `localize` | - | - | - | ✗ |
+**Properties:**
+- `signals`: The published signals that `static signals` declares.
 
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
+**Slots:**
+- `prompt`: Required: one `<p>` with the question or instruction.
+- `hint`: Optional `<webwriter-quiz-hint>` as the first child.
+- `feedback`: Optional `<webwriter-quiz-feedback>` as the last child.
 
-## Methods
-| Name | Description | Parameters |
-| :--: | :---------: | :-------: |
-| `checkAnswer` | - | `detailedFeedback=false`
-| `checkValidity` | - | -
-| `reset` | - | -
-| `showScore` | - | `score: number | undefined`, `submitted=score !== undefined`
+**Events:** `optionschange`
 
-*[Methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Method_definitions) allow programmatic access to the widget.*
+**CSS parts:**
+- `card`: The card that holds the task.
+- `title`: The generated task label ("#1").
+- `prompt`: The prompt of the task.
+- `answer`: The area with the answer controls.
+- `result`: The correctness and points shown after submitting.
+- `feedback`: The author's feedback in a popover.
 
-## Events
-| Name | Description |
-| :--: | :---------: |
-| optionschange | - |
+**Methods:** `checkAnswer(detailedFeedback)`, `checkValidity()`, `reset()`, `showScore(score, submitted)`
 
-*[Events](https://developer.mozilla.org/en-US/docs/Web/Events) are dispatched by the widget after certain triggers.*
-
-## CSS parts
-| Name | Description |
-| :--: | :---------: |
-| card | The card that holds the task. |
-| title | The generated task label ("#1"). |
-| prompt | The prompt of the task. |
-| answer | The area with the answer controls. |
-| result | The correctness and points shown after submitting. |
-| feedback | The author's feedback in a popover. |
-
-*[CSS parts](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_shadow_parts) allow freely styling internals of the widget with CSS.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public slots, or custom CSS properties.*
-
+**Editing config:** `uninsertable: true` · `isolating: true` · `split: line` · `content: webwriter-quiz-hint? p webwriter-quiz-feedback?` · `resize: inline` · `label: Voice recording`
 
 ## `WebwriterText` (`<webwriter-text>`)
-An answer where learners type a value into an input field.
 
-### Usage
+A typed-answer task. With `grading-method="exact"` (the default), the answer is checked against `solution`. For a
+written response, set `grading-method` to `completion` (full points for any answer within the limits),
+`self-assess` or `ungraded`; `solution` is then a model answer shown after submitting. It needs only the prompt as
+content; `rows` sets the field height.
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-text.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-text.js"></script>
-<webwriter-text></webwriter-text>
-```
+| Name (Attribute Name) | Type | Description | Default |
+| :-- | :-- | :-- | :-- |
+| `rows` | `number \| undefined` | Visible lines of the answer field, 1 to 50 (default 1). Use 4 or more for written responses. | - |
+| `allowReaderResize` (`allow-reader-resize`) | `boolean` | Lets learners drag the answer field taller or shorter for themselves. | `false` |
+| `minWords` (`min-words`) | `number` | Minimum words needed to submit; 0 for no limit. | `0` |
+| `maxWords` (`max-words`) | `number` | Maximum words allowed to submit; 0 for no limit. | `0` |
+| `minCharacters` (`min-characters`) | `number` | Minimum characters needed to submit; 0 for no limit. | `0` |
+| `maxCharacters` (`max-characters`) | `number` | Maximum characters of the answer; 0 for no limit. | `0` |
+| `placeholder` | `string` | Text shown in the empty answer field, such as `Your answer`. | `""` |
+| `showWordCount` (`show-word-count`) | `boolean` | Shows the live word count under the field while learners write. | `false` |
+| `ignorePunctuation` (`ignore-punctuation`) | `boolean` | Ignores punctuation and accents when comparing, so `ecole!` matches `école`. Not applied with `use-regex`. | `false` |
+| `allowTypos` (`allow-typos`) | `boolean` | Accepts one wrong, missing or extra letter, two for answers of 8 or more characters; answers under 4 characters must match. Not applied with `use-regex`. | `false` |
+| `useRegex` (`use-regex`) | `boolean` | Treats `solution` as a JavaScript regular expression tested against the trimmed answer, with the `i` flag under `ignore-case`. It is not anchored: write `^(Paris\|Lutetia)$` to accept exactly these answers. | `false` |
+| `solution` | `string \| string[]` | The accepted answer as plain text, or the model answer when the grading is open-ended. Plain markup holds one answer; for alternatives use `use-regex`. | `""` |
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+**Shared attributes:** `ignore-case`, `label`, `points`, `hide-scoring`, `rubric` (see Shared attributes).
 
-```
-npm install @webwriter/tasks
-```
+**Legacy attributes:** `correct-message`, `wrong-message`, `feedback` (read in old documents; do not use them).
 
-```html
-<link href="@webwriter/tasks/widgets/webwriter-text.css" rel="stylesheet">
-<script type="module" src="@webwriter/tasks/widgets/webwriter-text.js"></script>
-<webwriter-text></webwriter-text>
-```
+**Signals:**
+- `score` (number): Share of the points reached, 0 to 1; 0 until submitted and when ungraded.
+- `complete` (boolean): Whether the task was submitted.
 
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `WebwriterText.options` | `object` | - | `{ ...WebwriterTask.options, placeholder: { type: "string", label: (widget: { msg: MsgFn }) => widget.msg("Placeholder") }, allowReaderResize: { type: "boolean", label: (widget: { msg: MsgFn }) => widget.msg("Allow readers to resize") }, minWords: { type: Number, min: 0, step: 1, label: (widget: { msg: MsgFn }) => widget.msg("Minimum words") }, maxWords: { type: Number, min: 0, step: 1, label: (widget: { msg: MsgFn }) => widget.msg("Maximum words") }, minCharacters: { type: Number, min: 0, step: 1, label: (widget: { msg: MsgFn }) => widget.msg("Minimum characters") }, maxCharacters: { type: Number, min: 0, step: 1, label: (widget: { msg: MsgFn }) => widget.msg("Maximum characters") }, showWordCount: { type: "boolean", label: (widget: { msg: MsgFn }) => widget.msg("Show word count") }, gradingMethod: { type: "select", attribute: "grading-method", label: (widget: { msg: MsgFn }) => widget.msg("Grading Method"), options: [ { value: "exact", label: (widget: { msg: MsgFn }) => widget.msg("Match answer key"), description: (widget: { msg: MsgFn }) => widget.msg("Full credit when the answer matches an accepted solution."), }, { value: "completion", label: (widget: { msg: MsgFn }) => widget.msg("Completion credit"), description: (widget: { msg: MsgFn }) => widget.msg("Full credit when the response meets the answer limits."), }, selfAssessmentOption, { value: "ungraded", label: (widget: { msg: MsgFn }) => widget.msg("Ungraded"), description: (widget: { msg: MsgFn }) => widget.msg("Responses are recorded without scoring."), }, ], }, ...textToleranceOptions, useRegex: { type: "boolean", label: (widget: { msg: MsgFn }) => widget.msg("Advanced: Match as regular expression") }, }` | ✗ |
-| `WebwriterText.gradingOptions` | `readonly string[]` | The options that the points in the top row open: the score and how answers earn it. | `["points", "gradingMethod"]` | ✗ |
-| `WebwriterText.options` | `object` | - | `{ ...WebwriterTask.options, placeholder: { type: "string", label: (widget: { msg: MsgFn }) => widget.msg("Placeholder") }, allowReaderResize: { type: "boolean", label: (widget: { msg: MsgFn }) => widget.msg("Allow readers to resize") }, minWords: { type: Number, min: 0, step: 1, label: (widget: { msg: MsgFn }) => widget.msg("Minimum words") }, maxWords: { type: Number, min: 0, step: 1, label: (widget: { msg: MsgFn }) => widget.msg("Maximum words") }, minCharacters: { type: Number, min: 0, step: 1, label: (widget: { msg: MsgFn }) => widget.msg("Minimum characters") }, maxCharacters: { type: Number, min: 0, step: 1, label: (widget: { msg: MsgFn }) => widget.msg("Maximum characters") }, showWordCount: { type: "boolean", label: (widget: { msg: MsgFn }) => widget.msg("Show word count") }, gradingMethod: { type: "select", attribute: "grading-method", label: (widget: { msg: MsgFn }) => widget.msg("Grading Method"), options: [ { value: "exact", label: (widget: { msg: MsgFn }) => widget.msg("Match answer key"), description: (widget: { msg: MsgFn }) => widget.msg("Full credit when the answer matches an accepted solution."), }, { value: "completion", label: (widget: { msg: MsgFn }) => widget.msg("Completion credit"), description: (widget: { msg: MsgFn }) => widget.msg("Full credit when the response meets the answer limits."), }, selfAssessmentOption, { value: "ungraded", label: (widget: { msg: MsgFn }) => widget.msg("Ungraded"), description: (widget: { msg: MsgFn }) => widget.msg("Responses are recorded without scoring."), }, ], }, ...textToleranceOptions, useRegex: { type: "boolean", label: (widget: { msg: MsgFn }) => widget.msg("Advanced: Match as regular expression") }, }` | ✗ |
-| `rows` (`rows`) | `number \| undefined` | The authored number of visible lines. | - | ✓ |
-| `allowReaderResize` (`allow-reader-resize`) | `boolean` | Allows readers to adjust the answer field height for themselves. | `false` | ✓ |
-| `minWords` (`min-words`) | `number` | Minimum words in a reader's answer, or zero for no limit. | `0` | ✓ |
-| `maxWords` (`max-words`) | `number` | Maximum words in a reader's answer, or zero for no limit. | `0` | ✓ |
-| `minCharacters` (`min-characters`) | `number` | Minimum characters in a reader's answer, or zero for no limit. | `0` | ✓ |
-| `maxCharacters` (`max-characters`) | `number` | Maximum characters in a reader's answer, or zero for no limit. | `0` | ✓ |
-| `placeholder` (`placeholder`) | `string` | The placeholder shown while the field is empty. | `""` | ✓ |
-| `showWordCount` (`show-word-count`) | `boolean` | Whether to display the live word count while answering. | `false` | ✓ |
-| `ignoreCase` (`ignore-case`) | `boolean` | Whether the answer is compared to the solution case-insensitively. | `false` | ✓ |
-| `ignorePunctuation` (`ignore-punctuation`) | `boolean` | Whether punctuation and diacritics are ignored when comparing text answers. | `false` | ✓ |
-| `allowTypos` (`allow-typos`) | `boolean` | Whether minor spelling typos are accepted when comparing text answers. | `false` | ✓ |
-| `useRegex` (`use-regex`) | `boolean` | Whether accepted answers are evaluated as regular expression patterns. | `false` | ✓ |
-| `gradingMethod` | `TextGradingMethod` | How answers are scored. | - | ✗ |
-| `correctMessage` (`correct-message`) | `string` | Legacy feedback shown after submitting if the answer is correct. | `""` | ✓ |
-| `wrongMessage` (`wrong-message`) | `string` | Legacy feedback shown after submitting if the answer is wrong. | `""` | ✓ |
-| `solution` (`solution`) | `string \| string[]` | The value counting as correct, or a list of values that all count as correct. It is obfuscated in the markup so that learners cannot read it directly. | `""` | ✓ |
-| `WebwriterText.actions` | `object` | - | `{}` | ✗ |
-| `WebwriterText.signals` | `object` | Public signals for other widgets: `score` (0 to 1) and `complete` (submitted). | `{ score: { shape: "number", label: { _: "Score" }, description: { _: "Share of points reached from 0 to 1 (0 before submitting)." }, }, complete: { shape: "boolean", label: { _: "Submitted" }, description: { _: "True once the task has been submitted." }, }, }` | ✗ |
-| `label` (`label`) | `string` | The label of the task in its top row. Without it, the label is the task’s position in its group. | `""` | ✓ |
-| `points` (`points`) | `number` | The maximum score for this task. | `1` | ✓ |
-| `hideScoring` (`hide-scoring`) | `boolean` | Hide the grading badge and point values on this task. | `false` | ✓ |
-| `rubric` (`rubric`) | `string` | Newline-separated self-assessment criteria. | `""` | ✓ |
-| `feedback` (`feedback`) | `string` | - | `""` | ✓ |
-| `localize` | - | - | - | ✗ |
+**Properties:**
+- `gradingMethod`: How answers are scored.
+- `signals`: The published signals that `static signals` declares.
 
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
+**Slots:**
+- `prompt`: Required: one `<p>` with the question or instruction.
+- `hint`: Optional `<webwriter-quiz-hint>` as the first child.
+- `feedback`: Optional `<webwriter-quiz-feedback>` as the last child.
 
-## Methods
-| Name | Description | Parameters |
-| :--: | :---------: | :-------: |
-| `focus` | - | -
-| `checkValidity` | - | -
-| `reset` | - | -
-| `checkAnswer` | - | `detailedFeedback: boolean`
-| `showScore` | - | `score: number | undefined`, `submitted=score !== undefined`
+**Events:** `optionschange`
 
-*[Methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Method_definitions) allow programmatic access to the widget.*
+**CSS parts:**
+- `card`: The card that holds the task.
+- `title`: The generated task label ("#1").
+- `prompt`: The prompt of the task.
+- `answer`: The area with the answer controls.
+- `result`: The correctness and points shown after submitting.
+- `feedback`: The author's feedback in a popover.
 
-## Events
-| Name | Description |
-| :--: | :---------: |
-| optionschange | - |
+**Methods:** `focus()`, `checkValidity()`, `reset()`, `checkAnswer(detailedFeedback)`, `showScore(score, submitted)`
 
-*[Events](https://developer.mozilla.org/en-US/docs/Web/Events) are dispatched by the widget after certain triggers.*
-
-## CSS parts
-| Name | Description |
-| :--: | :---------: |
-| card | The card that holds the task. |
-| title | The generated task label ("#1"). |
-| prompt | The prompt of the task. |
-| answer | The area with the answer controls. |
-| result | The correctness and points shown after submitting. |
-| feedback | The author's feedback in a popover. |
-
-*[CSS parts](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_shadow_parts) allow freely styling internals of the widget with CSS.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public slots, or custom CSS properties.*
-
+**Editing config:** `isolating: true` · `uninsertable: true` · `split: line` · `content: webwriter-quiz-hint? p webwriter-quiz-feedback?` · `resize: inline` · `label: Text`
 
 ## `WebwriterDictation` (`<webwriter-dictation>`)
-An audio prompt with a typed transcription, and an optional slower recording.
 
-### Usage
+A dictation task: learners listen to a recording and type what they hear, compared word by word with `transcript`.
+After the prompt, add an `<audio controls src="…">` with the recording (its `lang` sets the recording language) and
+optionally a second, slower `<audio>`. Without a playable recording or a transcript the task gives no score.
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-dictation.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-dictation.js"></script>
-<webwriter-dictation></webwriter-dictation>
-```
+| Name (Attribute Name) | Type | Description | Default |
+| :-- | :-- | :-- | :-- |
+| `transcript` | `string` | The exact words of the recording, as plain text. | `""` |
+| `playLimit` (`play-limit`) | `number` | How often learners may play each recording; 0 for unlimited. | `0` |
+| `ignorePunctuation` (`ignore-punctuation`) | `boolean` | Ignores punctuation marks when comparing the words. | `false` |
+| `allowTypos` (`allow-typos`) | `boolean` | Counts a word of 4 or more letters with one wrong, missing or extra letter as half an error instead of a whole one. | `false` |
+| `gradingMethod` (`grading-method`) | `"partial" \| "pass-fail" \| "self-assess" \| "ungraded"` | `partial`: the share of transcript words typed right (missing, extra or changed words are errors); `pass-fail`: no errors. | `"partial"` |
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+**Shared attributes:** `ignore-case`, `label`, `points`, `hide-scoring`, `rubric` (see Shared attributes).
 
-```
-npm install @webwriter/tasks
-```
+**Legacy attributes:** `feedback` (read in old documents; do not use them).
 
-```html
-<link href="@webwriter/tasks/widgets/webwriter-dictation.css" rel="stylesheet">
-<script type="module" src="@webwriter/tasks/widgets/webwriter-dictation.js"></script>
-<webwriter-dictation></webwriter-dictation>
-```
+**Signals:**
+- `score` (number): Share of the points reached, 0 to 1; 0 until submitted and when ungraded.
+- `complete` (boolean): Whether the task was submitted.
 
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `WebwriterDictation.shadowRootOptions` | `ShadowRootInit` | - | `{ ...WebwriterTask.shadowRootOptions, slotAssignment: "manual" }` | ✗ |
-| `WebwriterDictation.scopedElements` | `object` | - | `{ ...WebwriterTask.scopedElements, "ww-language-picker": RecordingLanguagePicker }` | ✗ |
-| `WebwriterDictation.options` | `object` | - | `{ ...WebwriterTask.options, ignoreCase: textToleranceOptions.ignoreCase, ignorePunctuation: { type: "boolean", label: (task: { msg: MsgFn }) => task.msg("Ignore punctuation") }, allowTypos: { type: "boolean", label: (task: { msg: MsgFn }) => task.msg("Give partial credit for minor typos") }, gradingMethod: { type: "select", label: (task: { msg: MsgFn }) => task.msg("Grading Method"), options: [ { value: "pass-fail", label: (task: { msg: MsgFn }) => task.msg("All or nothing") }, { value: "partial", label: (task: { msg: MsgFn }) => task.msg("Partial credit") }, selfAssessmentOption, { value: "ungraded", label: (task: { msg: MsgFn }) => task.msg("Ungraded") }, ], }, }` | ✗ |
-| `WebwriterDictation.gradingOptions` | `readonly string[]` | The options that the points in the top row open: the score and how answers earn it. | `["points", "gradingMethod"]` | ✗ |
-| `transcript` (`transcript`) | `string` | Expected transcript, saved as an obfuscated attribute. | `""` | ✓ |
-| `playLimit` (`play-limit`) | `number` | Maximum number of plays per recording. Zero allows unlimited playback. | `0` | ✓ |
-| `ignoreCase` (`ignore-case`) | `boolean` | - | `false` | ✓ |
-| `ignorePunctuation` (`ignore-punctuation`) | `boolean` | - | `false` | ✓ |
-| `allowTypos` (`allow-typos`) | `boolean` | - | `false` | ✓ |
-| `gradingMethod` (`grading-method`) | `"partial" \| "pass-fail" \| "self-assess" \| "ungraded"` | - | `"partial"` | ✓ |
-| `WebwriterDictation.actions` | `object` | - | `{}` | ✗ |
-| `WebwriterDictation.signals` | `object` | Public signals for other widgets: `score` (0 to 1) and `complete` (submitted). | `{ score: { shape: "number", label: { _: "Score" }, description: { _: "Share of points reached from 0 to 1 (0 before submitting)." }, }, complete: { shape: "boolean", label: { _: "Submitted" }, description: { _: "True once the task has been submitted." }, }, }` | ✗ |
-| `label` (`label`) | `string` | The label of the task in its top row. Without it, the label is the task’s position in its group. | `""` | ✓ |
-| `points` (`points`) | `number` | The maximum score for this task. | `1` | ✓ |
-| `hideScoring` (`hide-scoring`) | `boolean` | Hide the grading badge and point values on this task. | `false` | ✓ |
-| `rubric` (`rubric`) | `string` | Newline-separated self-assessment criteria. | `""` | ✓ |
-| `feedback` (`feedback`) | `string` | - | `""` | ✓ |
-| `localize` | - | - | - | ✗ |
+**Properties:**
+- `signals`: The published signals that `static signals` declares.
 
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
+**Slots:**
+- `prompt`: Required: one `<p>` with the question or instruction.
+- `hint`: Optional `<webwriter-quiz-hint>` as the first child.
+- `feedback`: Optional `<webwriter-quiz-feedback>` as the last child.
 
-## Methods
-| Name | Description | Parameters |
-| :--: | :---------: | :-------: |
-| `checkValidity` | - | -
-| `checkAnswer` | - | `detailedFeedback=false`
-| `showScore` | - | `score: number | undefined`, `submitted=score !== undefined`
-| `reset` | - | -
+**Events:** `optionschange`
 
-*[Methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Method_definitions) allow programmatic access to the widget.*
+**CSS parts:**
+- `card`: The card that holds the task.
+- `title`: The generated task label ("#1").
+- `prompt`: The prompt of the task.
+- `answer`: The area with the answer controls.
+- `result`: The correctness and points shown after submitting.
+- `feedback`: The author's feedback in a popover.
 
-## Events
-| Name | Description |
-| :--: | :---------: |
-| optionschange | - |
+**Methods:** `checkValidity()`, `checkAnswer(detailedFeedback)`, `showScore(score, submitted)`, `reset()`
 
-*[Events](https://developer.mozilla.org/en-US/docs/Web/Events) are dispatched by the widget after certain triggers.*
-
-## CSS parts
-| Name | Description |
-| :--: | :---------: |
-| card | The card that holds the task. |
-| title | The generated task label ("#1"). |
-| prompt | The prompt of the task. |
-| answer | The area with the answer controls. |
-| result | The correctness and points shown after submitting. |
-| feedback | The author's feedback in a popover. |
-
-*[CSS parts](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_shadow_parts) allow freely styling internals of the widget with CSS.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public slots, or custom CSS properties.*
-
+**Editing config:** `isolating: true` · `split: line` · `content: webwriter-quiz-hint? p audio audio? webwriter-quiz-feedback?` · `resize: inline` · `uninsertable: true` · `label: Dictation`
 
 ## `WebWriterMark` (`<webwriter-mark>`)
-An answer where learners mark the words of a text that fit the task.
 
-Put the text to mark in the default slot.
+A highlighting task: learners click the words of a text that fit the prompt, such as every verb. After the prompt,
+put the text in one `<p>`; `solution` lists the correct words by position.
 
-### Usage
+| Name (Attribute Name) | Type | Description | Default |
+| :-- | :-- | :-- | :-- |
+| `gradingMethod` (`grading-method`) | `"pass-fail" \| "partial" \| "self-assess" \| "ungraded"` | `pass-fail`: exactly the correct words; `partial` (legacy `f1`): right marks add, wrong ones subtract, minimum 0. | `"pass-fail"` |
+| `hideTargetCount` (`hide-target-count`) | `boolean` | Hides from learners how many words they have to mark (shown by default). | `false` |
+| `solution` | `number[]` | JSON array of zero-based word positions in the text, such as `[0,4]` for the 1st and 5th word. Words and numbers count, punctuation does not; `well-known` is two words. | `[]` |
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-mark.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-mark.js"></script>
-<webwriter-mark></webwriter-mark>
-```
+**Shared attributes:** `label`, `points`, `hide-scoring`, `rubric` (see Shared attributes).
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+**Legacy attributes:** `feedback` (read in old documents; do not use them).
 
-```
-npm install @webwriter/tasks
-```
+**Signals:**
+- `score` (number): Share of the points reached, 0 to 1; 0 until submitted and when ungraded.
+- `complete` (boolean): Whether the task was submitted.
 
-```html
-<link href="@webwriter/tasks/widgets/webwriter-mark.css" rel="stylesheet">
-<script type="module" src="@webwriter/tasks/widgets/webwriter-mark.js"></script>
-<webwriter-mark></webwriter-mark>
-```
+**Properties:**
+- `signals`: The published signals that `static signals` declares.
 
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `WebWriterMark.actions` | `object` | - | `{ ...WebwriterTask.actions, toggleMarkingAtPosition: { label: (widget: { msg: MsgFn }) => widget.msg("Toggle Marking at Position") }, }` | ✗ |
-| `WebWriterMark.options` | `object` | - | `{ ...WebwriterTask.options, gradingMethod: { type: "select", options: [ { value: "pass-fail", label: (widget: { msg: MsgFn }) => widget.msg("All or nothing"), description: (widget: { msg: MsgFn }) => widget.msg("Full credit only if exactly the right words are marked."), }, { value: "partial", label: (widget: { msg: MsgFn }) => widget.msg("Partial (penalize wrong)"), description: (widget: { msg: MsgFn }) => widget.msg("Right marks add credit; wrong marks subtract from it (min. 0)."), }, selfAssessmentOption, { value: "ungraded", label: (widget: { msg: MsgFn }) => widget.msg("Ungraded"), description: (widget: { msg: MsgFn }) => widget.msg("Responses are recorded without scoring."), }, ], label: (widget: { msg: MsgFn }) => widget.msg("Grading Method"), }, hideTargetCount: { type: "boolean", label: (widget: { msg: MsgFn }) => widget.msg("Hide total marks to find") }, }` | ✗ |
-| `WebWriterMark.gradingOptions` | `readonly string[]` | The options that the points in the top row open: the score and how answers earn it. | `["points", "gradingMethod"]` | ✗ |
-| `gradingMethod` (`grading-method`) | `MarkGradingMethod` | How the score of this answer is calculated.<br><br>- `pass-fail`: Full score only if exactly the correct words are marked.<br>- `partial`: Correctly marked words earn credit, wrong ones subtract from it. | `"pass-fail"` | ✓ |
-| `hideTargetCount` (`hide-target-count`) | `boolean` | Hides the total number of marks to find in reader mode. | `false` | ✓ |
-| `solution` (`solution`) | `number[]` | The indices of the word-like segments counting as correct. It is obfuscated in the markup so that learners cannot read it directly. | `[]` | ✓ |
-| `WebWriterMark.signals` | `object` | Public signals for other widgets: `score` (0 to 1) and `complete` (submitted). | `{ score: { shape: "number", label: { _: "Score" }, description: { _: "Share of points reached from 0 to 1 (0 before submitting)." }, }, complete: { shape: "boolean", label: { _: "Submitted" }, description: { _: "True once the task has been submitted." }, }, }` | ✗ |
-| `label` (`label`) | `string` | The label of the task in its top row. Without it, the label is the task’s position in its group. | `""` | ✓ |
-| `points` (`points`) | `number` | The maximum score for this task. | `1` | ✓ |
-| `hideScoring` (`hide-scoring`) | `boolean` | Hide the grading badge and point values on this task. | `false` | ✓ |
-| `rubric` (`rubric`) | `string` | Newline-separated self-assessment criteria. | `""` | ✓ |
-| `feedback` (`feedback`) | `string` | - | `""` | ✓ |
-| `localize` | - | - | - | ✗ |
+**Slots:**
+- default: The `<p>` with the text.
+- `prompt`: Required: one `<p>` with the question or instruction.
+- `hint`: Optional `<webwriter-quiz-hint>` as the first child.
+- `feedback`: Optional `<webwriter-quiz-feedback>` as the last child.
 
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
+**Events:** `optionschange`
 
-## Methods
-| Name | Description | Parameters |
-| :--: | :---------: | :-------: |
-| `checkValidity` | - | -
-| `checkAnswer` | - | `detailedFeedback: boolean`
-| `reset` | - | -
+**CSS parts:**
+- `card`: The card that holds the task.
+- `title`: The generated task label ("#1").
+- `prompt`: The prompt of the task.
+- `answer`: The area with the answer controls.
+- `result`: The correctness and points shown after submitting.
+- `feedback`: The author's feedback in a popover.
 
-*[Methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Method_definitions) allow programmatic access to the widget.*
+**Methods:** `checkValidity()`, `checkAnswer(detailedFeedback)`, `reset()`
 
-## Events
-| Name | Description |
-| :--: | :---------: |
-| optionschange | - |
-
-*[Events](https://developer.mozilla.org/en-US/docs/Web/Events) are dispatched by the widget after certain triggers.*
-
-## CSS parts
-| Name | Description |
-| :--: | :---------: |
-| card | The card that holds the task. |
-| title | The generated task label ("#1"). |
-| prompt | The prompt of the task. |
-| answer | The area with the answer controls. |
-| result | The correctness and points shown after submitting. |
-| feedback | The author's feedback in a popover. |
-
-*[CSS parts](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_shadow_parts) allow freely styling internals of the widget with CSS.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public slots, or custom CSS properties.*
-
+**Editing config:** `isolating: true` · `split: line` · `content: webwriter-quiz-hint? p p webwriter-quiz-feedback?` · `resize: inline` · `uninsertable: true` · `label: Highlights`
 
 ## `WebwriterGap` (`<webwriter-gap>`)
-An answer where learners fill the gaps in a text.
 
-The text must be assigned to the default slot, with a `<webwriter-gap-item>`
-in place of each gap.
+A fill-in-the-blanks task. After the prompt, write the text in `<p>` or `<table>` children and wrap each answer in
+a `<webwriter-gap-item>`, whose text is the correct answer. `mode` sets how learners fill the gaps.
 
-### Usage
+Grid (`grid` attribute): a table of `<webwriter-grid-item id="…">` children arranged by `columns`, `rows` and
+`cells`; the cells listed in `gaps` are the blanks.
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-gap.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-gap.js"></script>
-<webwriter-gap></webwriter-gap>
-```
+| Name (Attribute Name) | Type | Description | Default |
+| :-- | :-- | :-- | :-- |
+| `mode` | `"input" \| "drag-and-drop" \| "dropdown"` | How gaps without `choices` are filled; a gap with non-empty `choices` is a dropdown in every mode. `input`: learners type, so keep this default to mix typed gaps and dropdowns; `dropdown`: every gap without `choices` becomes a dropdown of all gap answers of the task (`choices="[]"` keeps a gap typed); `drag-and-drop`: learners drag the gap answers from a pool, but one gap with a `choices` attribute makes the whole task work as `input`. | `"input"` |
+| `gradingMethod` (`grading-method`) | `"partial" \| "pass-fail" \| "partial-row" \| "self-assess" \| "ungraded"` | `partial`: credit per correct gap, typed or dropdown alike; `pass-fail`: all gaps correct; `partial-row`: grid only, credit per row with all its gaps correct. | `"partial"` |
+| `ignorePunctuation` (`ignore-punctuation`) | `boolean` | Ignores punctuation and accents in typed answers. Dropdowns and dragged answers always match exactly. | `false` |
+| `allowTypos` (`allow-typos`) | `boolean` | Accepts typed answers with one wrong, missing or extra letter, two for answers of 8 or more characters; answers under 4 characters must match. | `false` |
+| `showColumnHeaders` (`show-column-headers`) | `boolean` | Grid only: learners see the header row from `columns`. On by default; saved markup cannot turn it off yet. | `true` |
+| `showRowHeaders` (`show-row-headers`) | `boolean` | Grid only: learners see the header column from `rows`. On by default; saved markup cannot turn it off yet. | `true` |
+| `columns` | `string[]` | Grid only: JSON array of the `<webwriter-grid-item>` IDs that head the columns, such as `["h-name","h-year"]`. | `[]` |
+| `rows` | `string[]` | Grid only: JSON array of the `<webwriter-grid-item>` IDs that head the rows, top to bottom. | `[]` |
+| `cells` | `string[][]` | Grid only: JSON array with one array per row of the cell item IDs in column order, such as `[["a1","a2"],["b1","b2"]]`. | `[]` |
+| `gaps` | `string[]` | Grid only: JSON array of the cell IDs that are blanks. A blank's text is its answer (separate accepted alternatives with `\|`); the other cells show their text. | `[]` |
+| `grid` | `boolean` | Shows the task as a table, built from the children that the element description names. | `false` |
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+**Shared attributes:** `ignore-case`, `label`, `points`, `hide-scoring`, `rubric` (see Shared attributes).
 
-```
-npm install @webwriter/tasks
-```
+**Legacy attributes:** `feedback` (read in old documents; do not use them).
 
-```html
-<link href="@webwriter/tasks/widgets/webwriter-gap.css" rel="stylesheet">
-<script type="module" src="@webwriter/tasks/widgets/webwriter-gap.js"></script>
-<webwriter-gap></webwriter-gap>
-```
+**Signals:**
+- `score` (number): Share of the points reached, 0 to 1; 0 until submitted and when ungraded.
+- `complete` (boolean): Whether the task was submitted.
 
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `WebwriterGap.actions` | `object` | - | `{ ...WebwriterTask.actions, insertGapAtSelection: { label: (widget: { msg: MsgFn }) => widget.msg("Insert gap at selection") }, }` | ✗ |
-| `WebwriterGap.options` | `object` | - | `{ ...WebwriterTask.options, gradingMethod: { type: "select", label: (widget: { msg: MsgFn }) => widget.msg("Grading Method"), options: [ { value: "pass-fail", label: (widget: { msg: MsgFn }) => widget.msg("All or nothing"), description: (widget: { msg: MsgFn }) => widget.msg("Full credit only if every gap is filled correctly."), }, { value: "partial", label: (widget: { msg: MsgFn }) => widget.msg("Per gap"), description: (widget: { msg: MsgFn }) => widget.msg("Proportional credit for each correctly filled gap."), }, selfAssessmentOption, { value: "ungraded", label: (widget: { msg: MsgFn }) => widget.msg("Ungraded"), description: (widget: { msg: MsgFn }) => widget.msg("Responses are recorded without scoring."), }, ], }, ...textToleranceOptions, }` | ✗ |
-| `WebwriterGap.gradingOptions` | `readonly string[]` | The options that the points in the top row open: the score and how answers earn it. | `["points", "gradingMethod"]` | ✗ |
-| `WebwriterGap.options` | `object` | - | `{ ...WebwriterTask.options, gradingMethod: { type: "select", label: (widget: { msg: MsgFn }) => widget.msg("Grading Method"), options: [ { value: "pass-fail", label: (widget: { msg: MsgFn }) => widget.msg("All or nothing"), description: (widget: { msg: MsgFn }) => widget.msg("Full credit only if every gap is filled correctly."), }, { value: "partial", label: (widget: { msg: MsgFn }) => widget.msg("Per gap"), description: (widget: { msg: MsgFn }) => widget.msg("Proportional credit for each correctly filled gap."), }, selfAssessmentOption, { value: "ungraded", label: (widget: { msg: MsgFn }) => widget.msg("Ungraded"), description: (widget: { msg: MsgFn }) => widget.msg("Responses are recorded without scoring."), }, ], }, ...textToleranceOptions, }` | ✗ |
-| `WebwriterGap.actions` | `object` | - | `{ ...WebwriterTask.actions, insertGapAtSelection: { label: (widget: { msg: MsgFn }) => widget.msg("Insert gap at selection") }, }` | ✗ |
-| `mode` (`mode`) | `"input" \| "drag-and-drop" \| "dropdown"` | How learners fill the gaps.<br><br>- `input`: Each gap is a text field learners type into.<br>- `drag-and-drop`: The gaps are filled from a shared pool of draggable answers. | `"input"` | ✓ |
-| `gradingMethod` (`grading-method`) | `GapGridGrading` | Whether points are awarded per correct gap (`partial`) or all-or-nothing (`pass-fail`). | `"partial"` | ✓ |
-| `ignoreCase` (`ignore-case`) | `boolean` | Whether answers are compared to the solution case-insensitively. Only applies in `input` mode. | `false` | ✓ |
-| `ignorePunctuation` (`ignore-punctuation`) | `boolean` | Whether punctuation and diacritics are ignored when comparing typed answers. Only applies in `input` mode. | `false` | ✓ |
-| `allowTypos` (`allow-typos`) | `boolean` | Whether minor spelling typos are accepted when comparing typed answers. Only applies in `input` mode. | `false` | ✓ |
-| `WebwriterGap.gridActions` | `object` | - | `{ ...WebwriterTask.actions, addRow: { label: (widget: { msg: MsgFn }) => widget.msg("Add Row") }, addColumn: { label: (widget: { msg: MsgFn }) => widget.msg("Add Column") }, }` | ✗ |
-| `showColumnHeaders` (`show-column-headers`) | `boolean` | Whether learners see the top column header row. | `true` | ✓ |
-| `showRowHeaders` (`show-row-headers`) | `boolean` | Whether learners see the leading row header column. | `true` | ✓ |
-| `columns` (`columns`) | `string[]` | Column header item IDs. | `[]` | ✓ |
-| `rows` (`rows`) | `string[]` | Row header item IDs. | `[]` | ✓ |
-| `cells` (`cells`) | `string[][]` | Matrix of body cell item IDs indexed `[rowIndex][colIndex]`. | `[]` | ✓ |
-| `gaps` (`gaps`) | `string[]` | IDs of body cells that act as gaps. | `[]` | ✓ |
-| `grid` (`grid`) | `boolean` | - | `false` | ✓ |
-| `WebwriterGap.signals` | `object` | Public signals for other widgets: `score` (0 to 1) and `complete` (submitted). | `{ score: { shape: "number", label: { _: "Score" }, description: { _: "Share of points reached from 0 to 1 (0 before submitting)." }, }, complete: { shape: "boolean", label: { _: "Submitted" }, description: { _: "True once the task has been submitted." }, }, }` | ✗ |
-| `label` (`label`) | `string` | The label of the task in its top row. Without it, the label is the task’s position in its group. | `""` | ✓ |
-| `points` (`points`) | `number` | The maximum score for this task. | `1` | ✓ |
-| `hideScoring` (`hide-scoring`) | `boolean` | Hide the grading badge and point values on this task. | `false` | ✓ |
-| `rubric` (`rubric`) | `string` | Newline-separated self-assessment criteria. | `""` | ✓ |
-| `feedback` (`feedback`) | `string` | - | `""` | ✓ |
-| `localize` | - | - | - | ✗ |
+**Properties:**
+- `signals`: The published signals that `static signals` declares.
 
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
+**Slots:**
+- default: The text with the gaps, or in a grid the grid items.
+- `prompt`: Required: one `<p>` with the question or instruction.
+- `hint`: Optional `<webwriter-quiz-hint>` as the first child.
+- `feedback`: Optional `<webwriter-quiz-feedback>` as the last child.
 
-## Methods
-| Name | Description | Parameters |
-| :--: | :---------: | :-------: |
-| `checkValidity` | - | -
-| `reset` | - | -
-| `checkAnswer` | - | `detailedFeedback: boolean`
+**Events:**
+- `change`: Dispatched when learners move an answer into or out of a gap. Only in `drag-and-drop` mode.
 
-*[Methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Method_definitions) allow programmatic access to the widget.*
+**Other events:** `optionschange`
 
-## Events
-| Name | Description |
-| :--: | :---------: |
-| change | Dispatched when learners move an answer into or out of a gap. Only in `drag-and-drop` mode. |
-| optionschange | - |
+**CSS parts:**
+- `card`: The card that holds the task.
+- `title`: The generated task label ("#1").
+- `prompt`: The prompt of the task.
+- `answer`: The area with the answer controls.
+- `result`: The correctness and points shown after submitting.
+- `feedback`: The author's feedback in a popover.
 
-*[Events](https://developer.mozilla.org/en-US/docs/Web/Events) are dispatched by the widget after certain triggers.*
+**Methods:** `checkValidity()`, `reset()`, `checkAnswer(detailedFeedback)`
 
-## CSS parts
-| Name | Description |
-| :--: | :---------: |
-| card | The card that holds the task. |
-| title | The generated task label ("#1"). |
-| prompt | The prompt of the task. |
-| answer | The area with the answer controls. |
-| result | The correctness and points shown after submitting. |
-| feedback | The author's feedback in a popover. |
-
-*[CSS parts](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_shadow_parts) allow freely styling internals of the widget with CSS.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public slots, or custom CSS properties.*
-
+**Editing config:** `isolating: true` · `split: line` · `content: webwriter-quiz-hint? p ((p \| table)+ \| webwriter-grid-item+) webwriter-quiz-feedback?` · `resize: inline` · `uninsertable: true` · `label: Gap text`
 
 ## `WebwriterGapItem` (`<webwriter-gap-item>`)
-A single gap of a `<webwriter-gap>`, whose content is the correct answer.
 
-It must be placed inside the text assigned to the default slot of its parent
-element.
+One blank in the text of a `<webwriter-gap>`, written inline where the gap goes, such as
+`<p>The capital of France is <webwriter-gap-item>Paris</webwriter-gap-item>.</p>`. Its plain text is the only
+accepted answer (`|` is no separator here), so write the text so that no other answer fits, for example by giving
+the base word in parentheses after a typed gap. With `choices`, learners pick from a dropdown instead of typing.
 
-### Usage
+| Name (Attribute Name) | Type | Description | Default |
+| :-- | :-- | :-- | :-- |
+| `choices` | `string` | JSON array of wrong alternatives, such as `["Rome","Madrid"]`: the gap becomes a dropdown of these and the answer, shuffled, whatever the task's `mode`. `[]` keeps it a typed gap. | - |
+| `placeholder` | `string` | Text shown in an empty typed gap, such as `verb` or `past tense`. | `""` |
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-gap-item.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-gap-item.js"></script>
-<webwriter-gap-item></webwriter-gap-item>
-```
+**Legacy attributes:** `distractors` (read in old documents; do not use them).
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+**Slots:**
+- default: The correct answer as plain text.
 
-```
-npm install @webwriter/tasks
-```
+**Events:** `optionschange`
 
-```html
-<link href="@webwriter/tasks/widgets/webwriter-gap-item.css" rel="stylesheet">
-<script type="module" src="@webwriter/tasks/widgets/webwriter-gap-item.js"></script>
-<webwriter-gap-item></webwriter-gap-item>
-```
-
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `WebwriterGapItem.options` | `Record<string, Declared<OptionDeclaration>>` | - | `{ placeholder: { type: "string", label: (widget: { msg: MsgFn }) => widget.msg("Placeholder") }, }` | ✗ |
-| `options` | - | Authors can set a placeholder for a typed answer. | - | ✗ |
-| `placeholder` (`placeholder`) | `string` | The placeholder shown while the gap is empty. Only applies in `input` mode. | `""` | ✓ |
-| `distractors` (`distractors`) | `string` | Legacy `\|`-separated alternatives, used until this gap has its own saved choices. | `""` | ✓ |
-| `localize` | - | - | - | ✗ |
-
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
-
-## Methods
-| Name | Description | Parameters |
-| :--: | :---------: | :-------: |
-| `focusEdit` | Focuses the internal edit input and places or selects its range. | `selection: "start" | "end" | "all"="end"`
-
-*[Methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Method_definitions) allow programmatic access to the widget.*
-
-## Events
-| Name | Description |
-| :--: | :---------: |
-| optionschange | - |
-
-*[Events](https://developer.mozilla.org/en-US/docs/Web/Events) are dispatched by the widget after certain triggers.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public slots, custom CSS properties, or CSS parts.*
-
+**Editing config:** `group: phrasing` · `inline: true` · `isolating: false` · `content: text*` · `uninsertable: true` · `label: Gap Item`
 
 ## `WebwriterPairing` (`<webwriter-pairing>`)
-An answer where learners match items into pairs.
 
-The two `<webwriter-pairing-column>` children contain the editable items.
+A matching task: learners connect items of a left column with items of a right column, such as terms with
+definitions. After the prompt, author exactly two `<webwriter-pairing-column>` children holding
+`<webwriter-pairing-item id="…">` items; `solution` lists the correct pairs. Items in no pair are distractors and
+need no marking. Learners see the right column shuffled.
 
-### Usage
+| Name (Attribute Name) | Type | Description | Default |
+| :-- | :-- | :-- | :-- |
+| `gradingMethod` (`grading-method`) | `"partial" \| "pass-fail" \| "self-assess" \| "ungraded"` | `partial`: credit per correct pair (wrong pairs cost nothing, but with `multiple-connections` they subtract); `pass-fail`: every pair correct and none wrong. | `"partial"` |
+| `solution` | `[left: string, right: string][]` | JSON array of the correct pairs, each `[leftId, rightId]`, such as `[["t1","d1"],["t2","d2"]]`. | `[]` |
+| `multipleConnections` (`multiple-connections`) | `boolean` | Lets an item connect to several items of the other column, such as one category with several examples. Without it, each item has at most one partner. | `false` |
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-pairing.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-pairing.js"></script>
-<webwriter-pairing></webwriter-pairing>
-```
+**Shared attributes:** `label`, `points`, `hide-scoring`, `rubric` (see Shared attributes).
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+**Legacy attributes:** `feedback` (read in old documents; do not use them).
 
-```
-npm install @webwriter/tasks
-```
+**Signals:**
+- `score` (number): Share of the points reached, 0 to 1; 0 until submitted and when ungraded.
+- `complete` (boolean): Whether the task was submitted.
 
-```html
-<link href="@webwriter/tasks/widgets/webwriter-pairing.css" rel="stylesheet">
-<script type="module" src="@webwriter/tasks/widgets/webwriter-pairing.js"></script>
-<webwriter-pairing></webwriter-pairing>
-```
+**Properties:**
+- `signals`: The published signals that `static signals` declares.
 
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `WebwriterPairing.options` | `object` | - | `{ ...WebwriterTask.options, gradingMethod: { type: "select", label: (widget: { msg: MsgFn }) => widget.msg("Grading Method"), options: [ { value: "pass-fail", label: (widget: { msg: MsgFn }) => widget.msg("All or nothing"), description: (widget: { msg: MsgFn }) => widget.msg("Full credit only if every pair matches."), }, { value: "partial", label: (widget: { msg: MsgFn }) => widget.msg("Per correct pair"), description: (widget: { msg: MsgFn }) => widget.msg("Proportional credit for each correctly matched pair."), }, selfAssessmentOption, { value: "ungraded", label: (widget: { msg: MsgFn }) => widget.msg("Ungraded"), description: (widget: { msg: MsgFn }) => widget.msg("Responses are recorded without scoring."), }, ], }, }` | ✗ |
-| `WebwriterPairing.gradingOptions` | `readonly string[]` | The options that the points in the top row open: the score and how answers earn it. | `["points", "gradingMethod"]` | ✗ |
-| `gradingMethod` (`grading-method`) | `PairingGradingMethod` | Whether points are awarded per correct pair (`partial`) or all-or-nothing (`pass-fail`). | `"partial"` | ✓ |
-| `solution` (`solution`) | `Link[]` | The pairs counting as correct, as tuples of the two item IDs. It is obfuscated in the markup so that learners cannot read it directly. | `[]` | ✓ |
-| `multipleConnections` (`multiple-connections`) | `boolean` | Allow an item to connect to several items across the two columns. | `false` | ✓ |
-| `WebwriterPairing.actions` | `object` | - | `{}` | ✗ |
-| `WebwriterPairing.signals` | `object` | Public signals for other widgets: `score` (0 to 1) and `complete` (submitted). | `{ score: { shape: "number", label: { _: "Score" }, description: { _: "Share of points reached from 0 to 1 (0 before submitting)." }, }, complete: { shape: "boolean", label: { _: "Submitted" }, description: { _: "True once the task has been submitted." }, }, }` | ✗ |
-| `label` (`label`) | `string` | The label of the task in its top row. Without it, the label is the task’s position in its group. | `""` | ✓ |
-| `points` (`points`) | `number` | The maximum score for this task. | `1` | ✓ |
-| `hideScoring` (`hide-scoring`) | `boolean` | Hide the grading badge and point values on this task. | `false` | ✓ |
-| `rubric` (`rubric`) | `string` | Newline-separated self-assessment criteria. | `""` | ✓ |
-| `feedback` (`feedback`) | `string` | - | `""` | ✓ |
-| `localize` | - | - | - | ✗ |
+**Slots:**
+- default: The two `<webwriter-pairing-column>` elements: left, then right.
+- `prompt`: Required: one `<p>` with the question or instruction.
+- `hint`: Optional `<webwriter-quiz-hint>` as the first child.
+- `feedback`: Optional `<webwriter-quiz-feedback>` as the last child.
 
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
+**Events:** `optionschange`
 
-## Methods
-| Name | Description | Parameters |
-| :--: | :---------: | :-------: |
-| `checkValidity` | - | -
-| `checkAnswer` | - | `detailedFeedback: boolean`
-| `reset` | - | -
+**CSS parts:**
+- `card`: The card that holds the task.
+- `title`: The generated task label ("#1").
+- `prompt`: The prompt of the task.
+- `answer`: The area with the answer controls.
+- `result`: The correctness and points shown after submitting.
+- `feedback`: The author's feedback in a popover.
 
-*[Methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Method_definitions) allow programmatic access to the widget.*
+**Methods:** `checkValidity()`, `checkAnswer(detailedFeedback)`, `reset()`
 
-## Events
-| Name | Description |
-| :--: | :---------: |
-| optionschange | - |
-
-*[Events](https://developer.mozilla.org/en-US/docs/Web/Events) are dispatched by the widget after certain triggers.*
-
-## CSS parts
-| Name | Description |
-| :--: | :---------: |
-| card | The card that holds the task. |
-| title | The generated task label ("#1"). |
-| prompt | The prompt of the task. |
-| answer | The area with the answer controls. |
-| result | The correctness and points shown after submitting. |
-| feedback | The author's feedback in a popover. |
-
-*[CSS parts](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_shadow_parts) allow freely styling internals of the widget with CSS.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public slots, or custom CSS properties.*
-
+**Editing config:** `isolating: true` · `split: line` · `content: webwriter-quiz-hint? p webwriter-pairing-column{2} webwriter-quiz-feedback?` · `resize: inline` · `uninsertable: true` · `label: Pairing`
 
 ## `WebwriterPairingColumn` (`<webwriter-pairing-column>`)
-One column of a Pairing task. Its authored item order is used in edit mode.
 
-### Usage
+One of the two columns of a `<webwriter-pairing>`, the first on the left: it holds one or more
+`<webwriter-pairing-item>`. Learners see the left column as authored and the right one shuffled.
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-pairing-column.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-pairing-column.js"></script>
-<webwriter-pairing-column></webwriter-pairing-column>
-```
+**Slots:**
+- default: The `<webwriter-pairing-item>` children.
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
-
-```
-npm install @webwriter/tasks
-```
-
-```html
-<link href="@webwriter/tasks/widgets/webwriter-pairing-column.css" rel="stylesheet">
-<script type="module" src="@webwriter/tasks/widgets/webwriter-pairing-column.js"></script>
-<webwriter-pairing-column></webwriter-pairing-column>
-```
-
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `WebwriterPairingColumn.shadowRootOptions` | `object` | - | `{ ...LitElement.shadowRootOptions, slotAssignment: "manual" as const }` | ✗ |
-
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public methods, slots, events, custom CSS properties, or CSS parts.*
-
+**Editing config:** `isolating: true` · `content: webwriter-pairing-item+` · `movable: false` · `resize: none` · `uninsertable: true`
 
 ## `WebwriterPairingItem` (`<webwriter-pairing-item>`)
-The complete selectable block for one item of a Pairing task.
 
-### Usage
+One item of a `<webwriter-pairing>`, inside a `<webwriter-pairing-column>`: a unique `id`, which the task's
+`solution` refers to, and one block such as `<p>` or an image.
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-pairing-item.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-pairing-item.js"></script>
-<webwriter-pairing-item></webwriter-pairing-item>
-```
+**Slots:**
+- default: One block such as `<p>`.
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+**Events:** `optionschange`
 
-```
-npm install @webwriter/tasks
-```
-
-```html
-<link href="@webwriter/tasks/widgets/webwriter-pairing-item.css" rel="stylesheet">
-<script type="module" src="@webwriter/tasks/widgets/webwriter-pairing-item.js"></script>
-<webwriter-pairing-item></webwriter-pairing-item>
-```
-
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `localize` | - | - | - | ✗ |
-
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
-
-## Events
-| Name | Description |
-| :--: | :---------: |
-| optionschange | - |
-
-*[Events](https://developer.mozilla.org/en-US/docs/Web/Events) are dispatched by the widget after certain triggers.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public methods, slots, custom CSS properties, or CSS parts.*
-
+**Editing config:** `isolating: false` · `resize: none` · `split: self` · `content: (flow \| img \| widget \| widgetinline)` · `uninsertable: true` · `propagateEvents: mousedown, keydown, keypress, keyup, beforeinput, input, compositionstart, compositionupdate, compositionend` · `label: Pairing Item`
 
 ## `WebwriterCategorize` (`<webwriter-categorize>`)
-A task where learners sort answers into named groups. Group headings are
-`<webwriter-grid-item>` children, and answers are `<webwriter-categorize-item>` children.
-The solution maps group IDs to the answers assigned to them.
 
-### Usage
+A sorting task: learners drag answers into named groups. After the prompt, author one
+`<webwriter-grid-item id="…">` per group heading, then one `<webwriter-categorize-item id="…">` per answer. Answers
+not in `solution` are distractors.
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-categorize.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-categorize.js"></script>
-<webwriter-categorize></webwriter-categorize>
-```
+| Name (Attribute Name) | Type | Description | Default |
+| :-- | :-- | :-- | :-- |
+| `gradingMethod` (`grading-method`) | `"partial" \| "pass-fail" \| "self-assess" \| "ungraded"` | `partial`: credit per answer placed in exactly its correct groups; `pass-fail`: every answer correct. | `"partial"` |
+| `categories` | `string[]` | JSON array of the group heading IDs in display order, such as `["g-mammals","g-birds"]`. | `[]` |
+| `solution` | `Record<string, string[]>` | JSON object from group ID to its answer IDs, such as `{"g-mammals":["a-cat","a-whale"],"g-birds":["a-owl"]}`. | `{}` |
+| `multiGroup` (`multi-group`) | `boolean` | Lets an answer belong to several groups: list it under each of them in `solution`; learners can place it in each. | `false` |
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+**Shared attributes:** `label`, `points`, `hide-scoring`, `rubric` (see Shared attributes).
 
-```
-npm install @webwriter/tasks
-```
+**Legacy attributes:** `feedback` (read in old documents; do not use them).
 
-```html
-<link href="@webwriter/tasks/widgets/webwriter-categorize.css" rel="stylesheet">
-<script type="module" src="@webwriter/tasks/widgets/webwriter-categorize.js"></script>
-<webwriter-categorize></webwriter-categorize>
-```
+**Signals:**
+- `score` (number): Share of the points reached, 0 to 1; 0 until submitted and when ungraded.
+- `complete` (boolean): Whether the task was submitted.
 
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `WebwriterCategorize.options` | `object` | - | `{ ...WebwriterTask.options, gradingMethod: { type: "select", label: (widget: { msg: MsgFn }) => widget.msg("Grading Method"), options: [ { value: "pass-fail", label: (widget: { msg: MsgFn }) => widget.msg("All or nothing"), description: (widget: { msg: MsgFn }) => widget.msg("Full credit only if every item is sorted into its right group."), }, { value: "partial", label: (widget: { msg: MsgFn }) => widget.msg("Per item"), description: (widget: { msg: MsgFn }) => widget.msg("Proportional credit for each item placed in its right group."), }, selfAssessmentOption, { value: "ungraded", label: (widget: { msg: MsgFn }) => widget.msg("Ungraded"), description: (widget: { msg: MsgFn }) => widget.msg("Responses are recorded without scoring."), }, ], }, }` | ✗ |
-| `WebwriterCategorize.gradingOptions` | `readonly string[]` | The options that the points in the top row open: the score and how answers earn it. | `["points", "gradingMethod"]` | ✗ |
-| `gradingMethod` (`grading-method`) | `CategorizeGrading` | Whether points are awarded per correctly categorized item (`partial`) or all-or-nothing (`pass-fail`). | `"partial"` | ✓ |
-| `categories` (`categories`) | `string[]` | Category header item IDs, in display order. | `[]` | ✓ |
-| `solution` (`solution`) | `CategorizeSolution` | Expected card IDs per category ID, obfuscated in markup. | `{}` | ✓ |
-| `multiGroup` (`multi-group`) | `boolean` | Allow each item to have a placement in more than one group. | `false` | ✓ |
-| `WebwriterCategorize.actions` | `object` | - | `{}` | ✗ |
-| `WebwriterCategorize.signals` | `object` | Public signals for other widgets: `score` (0 to 1) and `complete` (submitted). | `{ score: { shape: "number", label: { _: "Score" }, description: { _: "Share of points reached from 0 to 1 (0 before submitting)." }, }, complete: { shape: "boolean", label: { _: "Submitted" }, description: { _: "True once the task has been submitted." }, }, }` | ✗ |
-| `label` (`label`) | `string` | The label of the task in its top row. Without it, the label is the task’s position in its group. | `""` | ✓ |
-| `points` (`points`) | `number` | The maximum score for this task. | `1` | ✓ |
-| `hideScoring` (`hide-scoring`) | `boolean` | Hide the grading badge and point values on this task. | `false` | ✓ |
-| `rubric` (`rubric`) | `string` | Newline-separated self-assessment criteria. | `""` | ✓ |
-| `feedback` (`feedback`) | `string` | - | `""` | ✓ |
-| `localize` | - | - | - | ✗ |
+**Properties:**
+- `signals`: The published signals that `static signals` declares.
 
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
+**Slots:**
+- default: The group headings, then the answers.
+- `prompt`: Required: one `<p>` with the question or instruction.
+- `hint`: Optional `<webwriter-quiz-hint>` as the first child.
+- `feedback`: Optional `<webwriter-quiz-feedback>` as the last child.
 
-## Methods
-| Name | Description | Parameters |
-| :--: | :---------: | :-------: |
-| `checkValidity` | - | -
-| `reset` | - | -
-| `checkAnswer` | - | `detailedFeedback=false`
+**Events:** `optionschange`
 
-*[Methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Method_definitions) allow programmatic access to the widget.*
+**CSS parts:**
+- `card`: The card that holds the task.
+- `title`: The generated task label ("#1").
+- `prompt`: The prompt of the task.
+- `answer`: The area with the answer controls.
+- `result`: The correctness and points shown after submitting.
+- `feedback`: The author's feedback in a popover.
 
-## Events
-| Name | Description |
-| :--: | :---------: |
-| optionschange | - |
+**Methods:** `checkValidity()`, `reset()`, `checkAnswer(detailedFeedback)`
 
-*[Events](https://developer.mozilla.org/en-US/docs/Web/Events) are dispatched by the widget after certain triggers.*
-
-## CSS parts
-| Name | Description |
-| :--: | :---------: |
-| card | The card that holds the task. |
-| title | The generated task label ("#1"). |
-| prompt | The prompt of the task. |
-| answer | The area with the answer controls. |
-| result | The correctness and points shown after submitting. |
-| feedback | The author's feedback in a popover. |
-
-*[CSS parts](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_shadow_parts) allow freely styling internals of the widget with CSS.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public slots, or custom CSS properties.*
-
+**Editing config:** `isolating: true` · `split: line` · `content: webwriter-quiz-hint? p webwriter-grid-item+ webwriter-categorize-item+ webwriter-quiz-feedback?` · `resize: inline` · `uninsertable: true` · `label: Groups`
 
 ## `WebwriterCategorizeItem` (`<webwriter-categorize-item>`)
-One editable answer in the Groups task.
 
-### Usage
+One answer of a `<webwriter-categorize>` that learners sort into a group: a direct child after the group headings,
+with a unique `id` and one block such as `<p>`.
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-categorize-item.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-categorize-item.js"></script>
-<webwriter-categorize-item></webwriter-categorize-item>
-```
+**Shared attributes:** `placeholder` (see Shared attributes).
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+**Slots:**
+- default: One block such as `<p>`.
 
-```
-npm install @webwriter/tasks
-```
+**Events:** `optionschange`
 
-```html
-<link href="@webwriter/tasks/widgets/webwriter-categorize-item.css" rel="stylesheet">
-<script type="module" src="@webwriter/tasks/widgets/webwriter-categorize-item.js"></script>
-<webwriter-categorize-item></webwriter-categorize-item>
-```
-
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `WebwriterCategorizeItem.scopedElements` | `object` | - | `{ "sl-icon": SlIcon }` | ✗ |
-| `placeholder` (`placeholder`) | `string` | Placeholder label shown inside an empty item in edit mode. | `""` | ✗ |
-| `localize` | - | - | - | ✗ |
-
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
-
-## Events
-| Name | Description |
-| :--: | :---------: |
-| optionschange | - |
-
-*[Events](https://developer.mozilla.org/en-US/docs/Web/Events) are dispatched by the widget after certain triggers.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public methods, slots, custom CSS properties, or CSS parts.*
-
+**Editing config:** `isolating: false` · `split: self` · `content: (flow \| img \| widget \| widgetinline)` · `resize: none` · `uninsertable: true` · `label: Group item`
 
 ## `WebwriterNumeric` (`<webwriter-numeric>`)
-A numeric answer task supporting an exact/tolerant number field or an estimation slider.
 
-### Usage
+A number task: learners type a number (`mode="input"`, the default), set a slider (`slider`), or enter a date
+or time (`datetime`). Put the correct number in `solution`, or the date or time in `datetime-solution`;
+`tolerance` and `partial-range` give credit for nearby numbers. It needs only the prompt as content.
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-numeric.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-numeric.js"></script>
-<webwriter-numeric></webwriter-numeric>
-```
+| Name (Attribute Name) | Type | Description | Default |
+| :-- | :-- | :-- | :-- |
+| `mode` | `"input" \| "slider" \| "datetime"` | `input`: a number field; `slider`: a slider from `min` to `max` by `step`, for estimates; `datetime`: a date or time field (`datetime-type`) checked against `datetime-solution`. | `"input"` |
+| `gradingMethod` (`grading-method`) | `"exact" \| "ungraded" \| "self-assess"` | `exact`: full points within `tolerance` and falling credit within `partial-range`; in `datetime` mode, an exact match. | `"exact"` |
+| `solution` | `number` | The correct number in `input` and `slider` mode, such as `42` or `-3.5`. | `0` |
+| `dateTimeType` (`datetime-type`) | `"date" \| "time" \| "datetime-local" \| ""` | The field of `datetime` mode: `date`, `time` or `datetime-local`. Without it, the type follows `datetime-solution`, or is `date`. | `""` |
+| `dateTimeSolution` (`datetime-solution`) | `string` | The correct answer in `datetime` mode, in HTML form: `2026-12-12`, `09:30` or `2026-12-12T09:30`. | `""` |
+| `tolerance` | `number` | Full points for answers within this distance of `solution`; a percentage of it with `tolerance-mode="relative"`. | `0` |
+| `toleranceMode` (`tolerance-mode`) | `"absolute" \| "relative"` | How `tolerance` and `partial-range` are read: `absolute` in the units of the answer, `relative` as percentages of `solution`. | `"absolute"` |
+| `partialRange` (`partial-range`) | `number` | Extra distance beyond `tolerance` over which the credit falls linearly from full to 0. | `0` |
+| `unit` | `string` | Unit shown beside the field or slider value, such as `m/s` or `%`. Learners enter only the number. | `""` |
+| `min` | `number` | Lowest slider value in `slider` mode. | `0` |
+| `max` | `number` | Highest slider value in `slider` mode. | `100` |
+| `step` | `number` | Step between slider values in `slider` mode. | `1` |
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+**Shared attributes:** `label`, `points`, `hide-scoring`, `rubric` (see Shared attributes).
 
-```
-npm install @webwriter/tasks
-```
+**Legacy attributes:** `feedback` (read in old documents; do not use them).
 
-```html
-<link href="@webwriter/tasks/widgets/webwriter-numeric.css" rel="stylesheet">
-<script type="module" src="@webwriter/tasks/widgets/webwriter-numeric.js"></script>
-<webwriter-numeric></webwriter-numeric>
-```
+**Signals:**
+- `score` (number): Share of the points reached, 0 to 1; 0 until submitted and when ungraded.
+- `complete` (boolean): Whether the task was submitted.
 
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `WebwriterNumeric.options` | `object` | - | `{ ...WebwriterTask.options, mode: { type: "select", label: (widget: { msg: MsgFn }) => widget.msg("Input type"), options: [ { value: "input", label: (widget: { msg: MsgFn }) => widget.msg("Number") }, { value: "slider", label: (widget: { msg: MsgFn }) => widget.msg("Slider") }, { value: "datetime", label: (widget: { msg: MsgFn }) => widget.msg("Date/Time") }, ], }, gradingMethod: { type: "select", label: (widget: { msg: MsgFn }) => widget.msg("Grading Method"), options: [ { value: "exact", label: (widget: { msg: MsgFn }) => widget.msg("Within tolerance"), description: (widget: { msg: MsgFn }) => widget.msg("Full credit within tolerance, with optional linear partial-credit band."), }, selfAssessmentOption, { value: "ungraded", label: (widget: { msg: MsgFn }) => widget.msg("Ungraded"), description: (widget: { msg: MsgFn }) => widget.msg("Responses are recorded without scoring."), }, ], }, tolerance: { type: Number, min: 0, label: (widget: { msg: MsgFn }) => widget.msg("Tolerance (±)") }, toleranceMode: { type: "select", label: (widget: { msg: MsgFn }) => widget.msg("Tolerance type"), options: [ { value: "absolute", label: (widget: { msg: MsgFn }) => widget.msg("Absolute (± value)") }, { value: "relative", label: (widget: { msg: MsgFn }) => widget.msg("Relative (± %)") }, ], }, partialRange: { type: Number, min: 0, label: (widget: { msg: MsgFn }) => widget.msg("Partial credit band"), description: (widget: { msg: MsgFn }) => widget.msg("Extra range beyond tolerance where credit decays linearly to zero."), }, unit: { type: "string", label: (widget: { msg: MsgFn }) => widget.msg("Unit") }, min: { type: "number", label: (widget: { msg: MsgFn }) => widget.msg("Minimum") }, max: { type: "number", label: (widget: { msg: MsgFn }) => widget.msg("Maximum") }, step: { type: "number", label: (widget: { msg: MsgFn }) => widget.msg("Step") }, }` | ✗ |
-| `WebwriterNumeric.gradingOptions` | `readonly string[]` | The options that the points in the top row open: the score and how answers earn it. | `["points", "gradingMethod"]` | ✗ |
-| `WebwriterNumeric.options` | `object` | - | `{ ...WebwriterTask.options, mode: { type: "select", label: (widget: { msg: MsgFn }) => widget.msg("Input type"), options: [ { value: "input", label: (widget: { msg: MsgFn }) => widget.msg("Number") }, { value: "slider", label: (widget: { msg: MsgFn }) => widget.msg("Slider") }, { value: "datetime", label: (widget: { msg: MsgFn }) => widget.msg("Date/Time") }, ], }, gradingMethod: { type: "select", label: (widget: { msg: MsgFn }) => widget.msg("Grading Method"), options: [ { value: "exact", label: (widget: { msg: MsgFn }) => widget.msg("Within tolerance"), description: (widget: { msg: MsgFn }) => widget.msg("Full credit within tolerance, with optional linear partial-credit band."), }, selfAssessmentOption, { value: "ungraded", label: (widget: { msg: MsgFn }) => widget.msg("Ungraded"), description: (widget: { msg: MsgFn }) => widget.msg("Responses are recorded without scoring."), }, ], }, tolerance: { type: Number, min: 0, label: (widget: { msg: MsgFn }) => widget.msg("Tolerance (±)") }, toleranceMode: { type: "select", label: (widget: { msg: MsgFn }) => widget.msg("Tolerance type"), options: [ { value: "absolute", label: (widget: { msg: MsgFn }) => widget.msg("Absolute (± value)") }, { value: "relative", label: (widget: { msg: MsgFn }) => widget.msg("Relative (± %)") }, ], }, partialRange: { type: Number, min: 0, label: (widget: { msg: MsgFn }) => widget.msg("Partial credit band"), description: (widget: { msg: MsgFn }) => widget.msg("Extra range beyond tolerance where credit decays linearly to zero."), }, unit: { type: "string", label: (widget: { msg: MsgFn }) => widget.msg("Unit") }, min: { type: "number", label: (widget: { msg: MsgFn }) => widget.msg("Minimum") }, max: { type: "number", label: (widget: { msg: MsgFn }) => widget.msg("Maximum") }, step: { type: "number", label: (widget: { msg: MsgFn }) => widget.msg("Step") }, }` | ✗ |
-| `mode` (`mode`) | `NumericMode` | Whether learners enter a number, use a range slider, or enter a date and time. | `"input"` | ✓ |
-| `gradingMethod` (`grading-method`) | `NumericGradingMethod` | Whether numeric answers are scored (`exact`) or recorded without scoring (`ungraded`). | `"exact"` | ✓ |
-| `solution` (`solution`) | `number` | Target numeric value counting as correct, obfuscated in markup. | `0` | ✓ |
-| `dateTimeType` (`datetime-type`) | `DateTimeType \| ""` | Which native field the Date/Time mode uses. Omit to infer the type from an existing solution or default to Date. | `""` | ✓ |
-| `dateTimeSolution` (`datetime-solution`) | `string` | Target date, time, or local date and time in Date/Time mode, obfuscated in markup. | `""` | ✓ |
-| `tolerance` (`tolerance`) | `number` | Maximum allowed deviation (`\|answer - solution\| <= tolerance`). | `0` | ✓ |
-| `toleranceMode` (`tolerance-mode`) | `ToleranceMode` | Whether `tolerance` and `partialRange` are absolute values or percentages of the target. | `"absolute"` | ✓ |
-| `partialRange` (`partial-range`) | `number` | Extra distance beyond tolerance where score tapers linearly from 1 down to 0. | `0` | ✓ |
-| `unit` (`unit`) | `string` | Optional unit displayed beside the field or value readout (e.g. `m/s`, `%`). | `""` | ✓ |
-| `min` (`min`) | `number` | Lower bound for `slider` mode. | `0` | ✓ |
-| `max` (`max`) | `number` | Upper bound for `slider` mode. | `100` | ✓ |
-| `step` (`step`) | `number` | Increment size for `slider` mode. | `1` | ✓ |
-| `WebwriterNumeric.actions` | `object` | - | `{}` | ✗ |
-| `WebwriterNumeric.signals` | `object` | Public signals for other widgets: `score` (0 to 1) and `complete` (submitted). | `{ score: { shape: "number", label: { _: "Score" }, description: { _: "Share of points reached from 0 to 1 (0 before submitting)." }, }, complete: { shape: "boolean", label: { _: "Submitted" }, description: { _: "True once the task has been submitted." }, }, }` | ✗ |
-| `label` (`label`) | `string` | The label of the task in its top row. Without it, the label is the task’s position in its group. | `""` | ✓ |
-| `points` (`points`) | `number` | The maximum score for this task. | `1` | ✓ |
-| `hideScoring` (`hide-scoring`) | `boolean` | Hide the grading badge and point values on this task. | `false` | ✓ |
-| `rubric` (`rubric`) | `string` | Newline-separated self-assessment criteria. | `""` | ✓ |
-| `feedback` (`feedback`) | `string` | - | `""` | ✓ |
-| `localize` | - | - | - | ✗ |
+**Properties:**
+- `signals`: The published signals that `static signals` declares.
 
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
+**Slots:**
+- `prompt`: Required: one `<p>` with the question or instruction.
+- `hint`: Optional `<webwriter-quiz-hint>` as the first child.
+- `feedback`: Optional `<webwriter-quiz-feedback>` as the last child.
 
-## Methods
-| Name | Description | Parameters |
-| :--: | :---------: | :-------: |
-| `checkValidity` | - | -
-| `reset` | - | -
-| `checkAnswer` | - | `detailedFeedback=false`
+**Events:** `optionschange`
 
-*[Methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Method_definitions) allow programmatic access to the widget.*
+**CSS parts:**
+- `card`: The card that holds the task.
+- `title`: The generated task label ("#1").
+- `prompt`: The prompt of the task.
+- `answer`: The area with the answer controls.
+- `result`: The correctness and points shown after submitting.
+- `feedback`: The author's feedback in a popover.
 
-## Events
-| Name | Description |
-| :--: | :---------: |
-| optionschange | - |
+**Methods:** `checkValidity()`, `reset()`, `checkAnswer(detailedFeedback)`
 
-*[Events](https://developer.mozilla.org/en-US/docs/Web/Events) are dispatched by the widget after certain triggers.*
-
-## CSS parts
-| Name | Description |
-| :--: | :---------: |
-| card | The card that holds the task. |
-| title | The generated task label ("#1"). |
-| prompt | The prompt of the task. |
-| answer | The area with the answer controls. |
-| result | The correctness and points shown after submitting. |
-| feedback | The author's feedback in a popover. |
-
-*[CSS parts](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_shadow_parts) allow freely styling internals of the widget with CSS.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public slots, or custom CSS properties.*
-
+**Editing config:** `isolating: true` · `split: line` · `content: webwriter-quiz-hint? p webwriter-quiz-feedback?` · `resize: inline` · `uninsertable: true` · `label: Number`
 
 ## `WebwriterImage` (`<webwriter-image>`)
-Learners find hidden regions and match labels to numbered markers on the same image.
 
-### Usage
+An image task on one `<picture><img src="…" alt="…"></picture>` child after the prompt: learners click hidden
+regions (hotspots) or drag labels onto numbered pins, listed in `markers`. A hotspot's `label` names it in
+feedback, and clicks that hit no hotspot count against the learner. A pin takes its `label` text; pins with the
+same text are interchangeable. Hotspots and pins can be mixed.
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-image.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-image.js"></script>
-<webwriter-image></webwriter-image>
-```
+| Name (Attribute Name) | Type | Description | Default |
+| :-- | :-- | :-- | :-- |
+| `gradingMethod` (`grading-method`) | `"partial" \| "pass-fail" \| "self-assess" \| "ungraded"` | `partial`: credit per hotspot found, pin labelled or piece placed right (wrong hotspot clicks subtract); `pass-fail`: everything right, no wrong clicks. | `"partial"` |
+| `markers` | `ImageMarker[]` | JSON array of targets, such as `[{"id":"m1","x":30,"y":40,"r":8,"label":"Heart"}]`: centre `x`/`y` and radius `r` in % of the image. `"kind":"label"` makes a pin; `"shape":"rectangle"` with `width` and `height` in % a rectangle; image placements add `pieceId`. | `[]` |
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+**Shared attributes:** `label`, `points`, `hide-scoring`, `rubric` (see Shared attributes).
 
-```
-npm install @webwriter/tasks
-```
+**Legacy attributes:** `src`, `alt`, `feedback` (read in old documents; do not use them).
 
-```html
-<link href="@webwriter/tasks/widgets/webwriter-image.css" rel="stylesheet">
-<script type="module" src="@webwriter/tasks/widgets/webwriter-image.js"></script>
-<webwriter-image></webwriter-image>
-```
+**Signals:**
+- `score` (number): Share of the points reached, 0 to 1; 0 until submitted and when ungraded.
+- `complete` (boolean): Whether the task was submitted.
 
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `WebwriterImage.options` | `object` | - | `{ ...WebwriterTask.options, gradingMethod: { type: "select", label: (widget: { msg: MsgFn }) => widget.msg("Grading Method"), options: [ { value: "pass-fail", label: (widget: { msg: MsgFn }) => widget.msg("All or nothing"), description: (widget: { msg: MsgFn }) => widget.msg("Full credit only if every marker matches with no wrong pins."), }, { value: "partial", label: (widget: { msg: MsgFn }) => widget.msg("Per marker"), description: (widget: { msg: MsgFn }) => widget.msg("Credit per matched marker, subtracting extra wrong pins."), }, selfAssessmentOption, { value: "ungraded", label: (widget: { msg: MsgFn }) => widget.msg("Ungraded"), description: (widget: { msg: MsgFn }) => widget.msg("Responses are recorded without scoring."), }, ], }, }` | ✗ |
-| `WebwriterImage.gradingOptions` | `readonly string[]` | The options that the points in the top row open: the score and how answers earn it. | `["points", "gradingMethod"]` | ✗ |
-| `src` (`src`) | `string` | Legacy fallback image URL or data URL when no slotted `<picture slot="media">` is present. | `""` | ✓ |
-| `alt` (`alt`) | `string` | Legacy fallback alt text for `src`. | `""` | ✓ |
-| `gradingMethod` (`grading-method`) | `ImageGrading` | How partial vs all-or-nothing credit is computed across markers. | `"partial"` | ✓ |
-| `markers` (`markers`) | `ImageMarker[]` | Authored target markers on the image (`x`, `y`, `r` in `%`), obfuscated in markup. | `[]` | ✓ |
-| `WebwriterImage.actions` | `object` | - | `{}` | ✗ |
-| `WebwriterImage.signals` | `object` | Public signals for other widgets: `score` (0 to 1) and `complete` (submitted). | `{ score: { shape: "number", label: { _: "Score" }, description: { _: "Share of points reached from 0 to 1 (0 before submitting)." }, }, complete: { shape: "boolean", label: { _: "Submitted" }, description: { _: "True once the task has been submitted." }, }, }` | ✗ |
-| `label` (`label`) | `string` | The label of the task in its top row. Without it, the label is the task’s position in its group. | `""` | ✓ |
-| `points` (`points`) | `number` | The maximum score for this task. | `1` | ✓ |
-| `hideScoring` (`hide-scoring`) | `boolean` | Hide the grading badge and point values on this task. | `false` | ✓ |
-| `rubric` (`rubric`) | `string` | Newline-separated self-assessment criteria. | `""` | ✓ |
-| `feedback` (`feedback`) | `string` | - | `""` | ✓ |
-| `localize` | - | - | - | ✗ |
+**Properties:**
+- `signals`: The published signals that `static signals` declares.
 
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
+**Slots:**
+- default: The `<picture>` (or `<img>`).
+- `prompt`: Required: one `<p>` with the question or instruction.
+- `hint`: Optional `<webwriter-quiz-hint>` as the first child.
+- `feedback`: Optional `<webwriter-quiz-feedback>` as the last child.
 
-## Methods
-| Name | Description | Parameters |
-| :--: | :---------: | :-------: |
-| `createInstance` | - | `doc: Document`
-| `checkValidity` | - | -
-| `reset` | - | -
-| `checkAnswer` | - | `detailedFeedback=false`
+**Events:** `optionschange`
 
-*[Methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Method_definitions) allow programmatic access to the widget.*
+**CSS parts:**
+- `card`: The card that holds the task.
+- `title`: The generated task label ("#1").
+- `prompt`: The prompt of the task.
+- `answer`: The area with the answer controls.
+- `result`: The correctness and points shown after submitting.
+- `feedback`: The author's feedback in a popover.
 
-## Events
-| Name | Description |
-| :--: | :---------: |
-| optionschange | - |
+**Methods:** `checkValidity()`, `reset()`, `checkAnswer(detailedFeedback)`
 
-*[Events](https://developer.mozilla.org/en-US/docs/Web/Events) are dispatched by the widget after certain triggers.*
-
-## CSS parts
-| Name | Description |
-| :--: | :---------: |
-| card | The card that holds the task. |
-| title | The generated task label ("#1"). |
-| prompt | The prompt of the task. |
-| answer | The area with the answer controls. |
-| result | The correctness and points shown after submitting. |
-| feedback | The author's feedback in a popover. |
-
-*[CSS parts](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_shadow_parts) allow freely styling internals of the widget with CSS.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public slots, or custom CSS properties.*
-
+**Editing config:** `isolating: true` · `split: line` · `content: webwriter-quiz-hint? p (img \| picture) webwriter-quiz-feedback?` · `resize: inline` · `uninsertable: true` · `label: Image Hotspots`
 
 ## `WebwriterImagePlacements` (`<webwriter-image-placements>`)
-A background with authored drop zones and movable text or image pieces.
 
-### Usage
+A drag-and-drop task on a picture: after the prompt, a `<picture>` child, then one
+`<webwriter-image-placement-item id="…">` per piece. Each drop zone in `markers` holds the `pieceId` of a different
+piece, such as `{"id":"z1","x":25,"y":30,"shape":"rectangle","width":20,"height":12,"pieceId":"p1"}`. Pieces
+without a zone are distractors. If a zone has no `pieceId`, or two zones share one, the task gives no score.
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-image-placements.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-image-placements.js"></script>
-<webwriter-image-placements></webwriter-image-placements>
-```
+| Name (Attribute Name) | Type | Description | Default |
+| :-- | :-- | :-- | :-- |
+| `gradingMethod` (`grading-method`) | `"partial" \| "pass-fail" \| "self-assess" \| "ungraded"` | `partial`: credit per hotspot found, pin labelled or piece placed right (wrong hotspot clicks subtract); `pass-fail`: everything right, no wrong clicks. | `"partial"` |
+| `markers` | `ImageMarker[]` | JSON array of targets, such as `[{"id":"m1","x":30,"y":40,"r":8,"label":"Heart"}]`: centre `x`/`y` and radius `r` in % of the image. `"kind":"label"` makes a pin; `"shape":"rectangle"` with `width` and `height` in % a rectangle; image placements add `pieceId`. | `[]` |
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+**Shared attributes:** `label`, `points`, `hide-scoring`, `rubric` (see Shared attributes).
 
-```
-npm install @webwriter/tasks
-```
+**Legacy attributes:** `src`, `alt`, `feedback` (read in old documents; do not use them).
 
-```html
-<link href="@webwriter/tasks/widgets/webwriter-image-placements.css" rel="stylesheet">
-<script type="module" src="@webwriter/tasks/widgets/webwriter-image-placements.js"></script>
-<webwriter-image-placements></webwriter-image-placements>
-```
+**Signals:**
+- `score` (number): Share of the points reached, 0 to 1; 0 until submitted and when ungraded.
+- `complete` (boolean): Whether the task was submitted.
 
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `WebwriterImagePlacements.shadowRootOptions` | `ShadowRootInit` | - | `{ ...WebwriterImage.shadowRootOptions, slotAssignment: "manual" }` | ✗ |
-| `WebwriterImagePlacements.options` | `object` | - | `{ ...WebwriterTask.options, gradingMethod: { type: "select", label: (widget: { msg: MsgFn }) => widget.msg("Grading Method"), options: [ { value: "pass-fail", label: (widget: { msg: MsgFn }) => widget.msg("All or nothing"), description: (widget: { msg: MsgFn }) => widget.msg("Full credit only if every marker matches with no wrong pins."), }, { value: "partial", label: (widget: { msg: MsgFn }) => widget.msg("Per marker"), description: (widget: { msg: MsgFn }) => widget.msg("Credit per matched marker, subtracting extra wrong pins."), }, selfAssessmentOption, { value: "ungraded", label: (widget: { msg: MsgFn }) => widget.msg("Ungraded"), description: (widget: { msg: MsgFn }) => widget.msg("Responses are recorded without scoring."), }, ], }, }` | ✗ |
-| `WebwriterImagePlacements.gradingOptions` | `readonly string[]` | The options that the points in the top row open: the score and how answers earn it. | `["points", "gradingMethod"]` | ✗ |
-| `src` (`src`) | `string` | Legacy fallback image URL or data URL when no slotted `<picture slot="media">` is present. | `""` | ✓ |
-| `alt` (`alt`) | `string` | Legacy fallback alt text for `src`. | `""` | ✓ |
-| `gradingMethod` (`grading-method`) | `ImageGrading` | How partial vs all-or-nothing credit is computed across markers. | `"partial"` | ✓ |
-| `markers` (`markers`) | `ImageMarker[]` | Authored target markers on the image (`x`, `y`, `r` in `%`), obfuscated in markup. | `[]` | ✓ |
-| `WebwriterImagePlacements.actions` | `object` | - | `{}` | ✗ |
-| `WebwriterImagePlacements.signals` | `object` | Public signals for other widgets: `score` (0 to 1) and `complete` (submitted). | `{ score: { shape: "number", label: { _: "Score" }, description: { _: "Share of points reached from 0 to 1 (0 before submitting)." }, }, complete: { shape: "boolean", label: { _: "Submitted" }, description: { _: "True once the task has been submitted." }, }, }` | ✗ |
-| `label` (`label`) | `string` | The label of the task in its top row. Without it, the label is the task’s position in its group. | `""` | ✓ |
-| `points` (`points`) | `number` | The maximum score for this task. | `1` | ✓ |
-| `hideScoring` (`hide-scoring`) | `boolean` | Hide the grading badge and point values on this task. | `false` | ✓ |
-| `rubric` (`rubric`) | `string` | Newline-separated self-assessment criteria. | `""` | ✓ |
-| `feedback` (`feedback`) | `string` | - | `""` | ✓ |
-| `localize` | - | - | - | ✗ |
+**Properties:**
+- `signals`: The published signals that `static signals` declares.
 
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
+**Slots:**
+- default: The `<picture>`, then the `<webwriter-image-placement-item>` pieces.
+- `prompt`: Required: one `<p>` with the question or instruction.
+- `hint`: Optional `<webwriter-quiz-hint>` as the first child.
+- `feedback`: Optional `<webwriter-quiz-feedback>` as the last child.
 
-## Methods
-| Name | Description | Parameters |
-| :--: | :---------: | :-------: |
-| `checkValidity` | - | -
-| `checkAnswer` | - | `detailedFeedback=false`
-| `showScore` | - | `score: number | undefined`, `submitted=score !== undefined`
-| `reset` | - | -
-| `createInstance` | - | `doc: Document`
+**Events:** `optionschange`
 
-*[Methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Method_definitions) allow programmatic access to the widget.*
+**CSS parts:**
+- `card`: The card that holds the task.
+- `title`: The generated task label ("#1").
+- `prompt`: The prompt of the task.
+- `answer`: The area with the answer controls.
+- `result`: The correctness and points shown after submitting.
+- `feedback`: The author's feedback in a popover.
 
-## Events
-| Name | Description |
-| :--: | :---------: |
-| optionschange | - |
+**Methods:** `checkValidity()`, `checkAnswer(detailedFeedback)`, `showScore(score, submitted)`, `reset()`
 
-*[Events](https://developer.mozilla.org/en-US/docs/Web/Events) are dispatched by the widget after certain triggers.*
-
-## CSS parts
-| Name | Description |
-| :--: | :---------: |
-| card | The card that holds the task. |
-| title | The generated task label ("#1"). |
-| prompt | The prompt of the task. |
-| answer | The area with the answer controls. |
-| result | The correctness and points shown after submitting. |
-| feedback | The author's feedback in a popover. |
-
-*[CSS parts](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_shadow_parts) allow freely styling internals of the widget with CSS.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public slots, or custom CSS properties.*
-
+**Editing config:** `isolating: true` · `split: line` · `content: webwriter-quiz-hint? p picture webwriter-image-placement-item+ webwriter-quiz-feedback?` · `resize: inline` · `uninsertable: true` · `label: Image Placements`
 
 ## `WebwriterImagePlacementItem` (`<webwriter-image-placement-item>`)
-An editable option in an Image Placements task.
 
-### Usage
+One piece of a `<webwriter-image-placements>` that learners drag onto a zone: a direct child after the `<picture>`,
+with a unique `id` (a zone's `pieceId`) and a short `<p>` or a `<picture>`.
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-image-placement-item.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-image-placement-item.js"></script>
-<webwriter-image-placement-item></webwriter-image-placement-item>
-```
+**Shared attributes:** `placeholder` (see Shared attributes).
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+**Slots:**
+- default: A short `<p>` or a `<picture>`.
 
-```
-npm install @webwriter/tasks
-```
+**Events:** `optionschange`
 
-```html
-<link href="@webwriter/tasks/widgets/webwriter-image-placement-item.css" rel="stylesheet">
-<script type="module" src="@webwriter/tasks/widgets/webwriter-image-placement-item.js"></script>
-<webwriter-image-placement-item></webwriter-image-placement-item>
-```
-
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `counterpartHovered` | `boolean` | - | `false` | ✗ |
-| `selectionStates` | - | - | - | ✗ |
-| `WebwriterImagePlacementItem.scopedElements` | `object` | - | `{ "sl-icon": SlIcon }` | ✗ |
-| `placeholder` (`placeholder`) | `string` | Placeholder label shown inside an empty item in edit mode. | `""` | ✗ |
-| `localize` | - | - | - | ✗ |
-
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
-
-## Events
-| Name | Description |
-| :--: | :---------: |
-| optionschange | - |
-
-*[Events](https://developer.mozilla.org/en-US/docs/Web/Events) are dispatched by the widget after certain triggers.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public methods, slots, custom CSS properties, or CSS parts.*
-
+**Editing config:** `isolating: false` · `split: self` · `content: (flow \| img \| widget \| widgetinline)` · `resize: none` · `uninsertable: true` · `label: Placement Item`
 
 ## `WebwriterDrawing` (`<webwriter-drawing>`)
-An SVG sketchpad response task powered by `@webwriter/graphic` with an optional
-author-provided background image and an optional edit-mode comparison solution.
-Authors can award completion credit or let learners assess their work with a rubric.
 
-### Usage
+A sketching task: learners draw with pens, shapes and colours on a canvas, optionally over a
+`<picture slot="background">` to annotate. Drawings are never checked automatically: use
+`grading-method="completion"`, `"self-assess"` with a `rubric`, or leave it ungraded (the default).
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-drawing.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-drawing.js"></script>
-<webwriter-drawing></webwriter-drawing>
-```
+| Name (Attribute Name) | Type | Description | Default |
+| :-- | :-- | :-- | :-- |
+| `required` | `boolean` | Learners have to draw at least one stroke or shape before they can submit. | `false` |
+| `canvasHeight` (`canvas-height`) | `number` | Canvas height in CSS pixels, at least 120 (default 320), also when a background picture is present. | `DEFAULT_CANVAS_HEIGHT` |
+| `solution` | `string` | Optional model drawing as SVG markup, shown after submitting. Usually drawn in the editor. | `""` |
+| `gradingMethod` (`grading-method`) | `"ungraded" \| "completion" \| "self-assess"` | `ungraded`: no score; `completion`: full points for any non-empty drawing; `self-assess`: learners use `rubric`. Other values count as `ungraded`. | `"ungraded"` |
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+**Shared attributes:** `label`, `points`, `hide-scoring`, `rubric` (see Shared attributes).
 
-```
-npm install @webwriter/tasks
-```
+**Legacy attributes:** `background-src`, `completion-credit`, `feedback` (read in old documents; do not use them).
 
-```html
-<link href="@webwriter/tasks/widgets/webwriter-drawing.css" rel="stylesheet">
-<script type="module" src="@webwriter/tasks/widgets/webwriter-drawing.js"></script>
-<webwriter-drawing></webwriter-drawing>
-```
+**Signals:**
+- `score` (number): Share of the points reached, 0 to 1; 0 until submitted and when ungraded.
+- `complete` (boolean): Whether the task was submitted.
 
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `WebwriterDrawing.options` | `object` | - | `{ ...WebwriterTask.options, required: { type: "boolean", label: (widget: { msg: MsgFn }) => widget.msg("Require a drawing before submitting") }, canvasHeight: { type: "number", label: (widget: { msg: MsgFn }) => widget.msg("Canvas height"), min: MIN_CANVAS_HEIGHT, }, gradingMethod: { type: "select", label: (widget: { msg: MsgFn }) => widget.msg("Grading Method"), options: [ { value: "completion", label: (widget: { msg: MsgFn }) => widget.msg("Completion credit"), description: (widget: { msg: MsgFn }) => widget.msg("Full credit when a drawing is submitted."), }, selfAssessmentOption, { value: "ungraded", label: (widget: { msg: MsgFn }) => widget.msg("Ungraded"), description: (widget: { msg: MsgFn }) => widget.msg("Shows the optional sample for comparison without scoring."), }, ], }, }` | ✗ |
-| `WebwriterDrawing.gradingOptions` | `readonly string[]` | The options that the points in the top row open: the score and how answers earn it. | `["points", "gradingMethod"]` | ✗ |
-| `backgroundSrc` (`background-src`) | `string` | Legacy fallback background image URL or data URL when no `<picture slot="background">` child is present. | `""` | ✓ |
-| `required` (`required`) | `boolean` | Whether learners must draw at least one shape or stroke before submitting. | `false` | ✓ |
-| `canvasHeight` (`canvas-height`) | `number` | Canvas height in CSS pixels, including when a background image is present. | `320` | ✓ |
-| `solution` (`solution`) | `string` | SVG reference drawn in edit mode and shown for comparison after submission. | `""` | ✓ |
-| `completionCredit` (`completion-credit`) | `boolean` | When true, submitting a non-empty drawing earns full credit instead of leaving the task ungraded. | `false` | ✓ |
-| `gradingMethod` (`grading-method`) | `"ungraded" \| "completion" \| "self-assess"` | How to grade the drawing, if at all. | `"ungraded"` | ✓ |
-| `WebwriterDrawing.actions` | `object` | - | `{}` | ✗ |
-| `WebwriterDrawing.signals` | `object` | Public signals for other widgets: `score` (0 to 1) and `complete` (submitted). | `{ score: { shape: "number", label: { _: "Score" }, description: { _: "Share of points reached from 0 to 1 (0 before submitting)." }, }, complete: { shape: "boolean", label: { _: "Submitted" }, description: { _: "True once the task has been submitted." }, }, }` | ✗ |
-| `label` (`label`) | `string` | The label of the task in its top row. Without it, the label is the task’s position in its group. | `""` | ✓ |
-| `points` (`points`) | `number` | The maximum score for this task. | `1` | ✓ |
-| `hideScoring` (`hide-scoring`) | `boolean` | Hide the grading badge and point values on this task. | `false` | ✓ |
-| `rubric` (`rubric`) | `string` | Newline-separated self-assessment criteria. | `""` | ✓ |
-| `feedback` (`feedback`) | `string` | - | `""` | ✓ |
-| `localize` | - | - | - | ✗ |
+**Properties:**
+- `signals`: The published signals that `static signals` declares.
 
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
+**Slots:**
+- `background`: Optional `<picture>` that learners draw on, such as a map or diagram.
+- `prompt`: Required: one `<p>` with the question or instruction.
+- `hint`: Optional `<webwriter-quiz-hint>` as the first child.
+- `feedback`: Optional `<webwriter-quiz-feedback>` as the last child.
 
-## Methods
-| Name | Description | Parameters |
-| :--: | :---------: | :-------: |
-| `checkAnswer` | - | -
-| `checkValidity` | - | -
-| `reset` | - | -
-| `showScore` | - | `score: number | undefined`, `submitted=score !== undefined`
+**Events:** `optionschange`
 
-*[Methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Method_definitions) allow programmatic access to the widget.*
+**CSS parts:**
+- `card`: The card that holds the task.
+- `title`: The generated task label ("#1").
+- `prompt`: The prompt of the task.
+- `answer`: The area with the answer controls.
+- `result`: The correctness and points shown after submitting.
+- `feedback`: The author's feedback in a popover.
 
-## Events
-| Name | Description |
-| :--: | :---------: |
-| optionschange | - |
+**Methods:** `checkAnswer()`, `checkValidity()`, `reset()`, `showScore(score, submitted)`
 
-*[Events](https://developer.mozilla.org/en-US/docs/Web/Events) are dispatched by the widget after certain triggers.*
-
-## CSS parts
-| Name | Description |
-| :--: | :---------: |
-| card | The card that holds the task. |
-| title | The generated task label ("#1"). |
-| prompt | The prompt of the task. |
-| answer | The area with the answer controls. |
-| result | The correctness and points shown after submitting. |
-| feedback | The author's feedback in a popover. |
-
-*[CSS parts](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_shadow_parts) allow freely styling internals of the widget with CSS.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public slots, or custom CSS properties.*
-
+**Editing config:** `isolating: true` · `split: line` · `content: webwriter-quiz-hint? p picture? webwriter-quiz-feedback?` · `resize: inline` · `uninsertable: true` · `label: Sketch`
 
 ## `WebwriterGridItem` (`<webwriter-grid-item>`)
-A single header, cell, or card item inside a grid quiz task.
 
-It must be a direct child of its parent grid task element.
+A labelled block identified by its `id`: a group heading of `<webwriter-categorize>` (in `categories`), or a header
+or cell of a `<webwriter-gap grid>` (in `columns`, `rows` and `cells`), with one block such as `<p>`. A gap cell's
+text is its answer; separate alternatives with `|`.
 
-### Usage
+**Shared attributes:** `placeholder` (see Shared attributes).
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-grid-item.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-grid-item.js"></script>
-<webwriter-grid-item></webwriter-grid-item>
-```
+**Slots:**
+- default: One block such as `<p>`.
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+**Events:** `optionschange`
 
-```
-npm install @webwriter/tasks
-```
-
-```html
-<link href="@webwriter/tasks/widgets/webwriter-grid-item.css" rel="stylesheet">
-<script type="module" src="@webwriter/tasks/widgets/webwriter-grid-item.js"></script>
-<webwriter-grid-item></webwriter-grid-item>
-```
-
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `WebwriterGridItem.scopedElements` | `object` | - | `{ "sl-icon": SlIcon }` | ✗ |
-| `placeholder` (`placeholder`) | `string` | Placeholder label shown inside an empty item in edit mode. | `""` | ✗ |
-| `localize` | - | - | - | ✗ |
-
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
-
-## Events
-| Name | Description |
-| :--: | :---------: |
-| optionschange | - |
-
-*[Events](https://developer.mozilla.org/en-US/docs/Web/Events) are dispatched by the widget after certain triggers.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public methods, slots, custom CSS properties, or CSS parts.*
-
+**Editing config:** `isolating: true` · `split: line` · `content: (flow \| img \| widget \| widgetinline)` · `uninsertable: true` · `propagateEvents: mousedown, keydown, keypress, keyup, beforeinput, input, compositionstart, compositionupdate, compositionend` · `label: Grid Item`
 
 ## `WebwriterQuizResults` (`<webwriter-quiz-results>`)
-The results card of a quiz. Without it, each task is checked on its own. With it, the
-tasks are submitted, graded and reset together here, and learners see their score, how many
-tasks they got right, and the feedback on the whole quiz. Optionally, author that feedback in
-a `<webwriter-quiz-feedback>` assigned to the `feedback` slot.
 
-A task belongs to the first Task Results widget that follows it in the document. Tasks
-after the last one belong to that one, so a single Task Results widget anywhere grades all
-tasks, and several of them divide a document into several quizzes.
+The results card that turns tasks into one quiz: learners submit, see their total score and reset all tasks here,
+instead of checking each task on its own. Place it after the tasks it grades. A task belongs to the first results
+card after it, and tasks after the last card belong to that one, so one card anywhere grades all tasks, and several
+cards divide a document into several quizzes. In the editor, it imports and exports Moodle GIFT files.
 
-Insert the card after the tasks it grades, and further tasks before it.
+| Name (Attribute Name) | Type | Description | Default |
+| :-- | :-- | :-- | :-- |
+| `detailedFeedback` (`detailed-feedback`) | `boolean` | Shows learners per-answer feedback and the solutions after submitting the quiz. A task checked on its own always shows them. | `false` |
+| `confirmSubmit` (`confirm-submit`) | `boolean` | Whether learners have to confirm a dialog before submitting. | `false` |
+| `confirmReset` (`confirm-reset`) | `boolean` | Whether learners have to confirm a dialog before resetting. | `false` |
+| `hideTaskTitle` (`hide-task-title`) | `boolean` | Hides the label (such as `#1`) in the header of each task of this quiz. | `false` |
+| `hidePoints` (`hide-points`) | `boolean` | Hides the points of each task of this quiz and the total score with its percentage; learners still see how many tasks they got right. | `false` |
 
-Conversions: the card imports and exports GIFT (`.gift`, Moodle's plain-text format) for
-true/false, single and multiple choice, short answer and numeric, essay, matching (pairing) and
-missing-word (gap) tasks. Order, mark and speech tasks have no GIFT form and are written
-as comments on export. GIFT keeps plain text only (formatting, hints, feedback, points and
-grading settings are dropped) and cannot carry the case option, so imported text answers are
-case sensitive. A short answer keeps all its accepted answers. Imported tasks are inserted
-before the card.
+**Signals:**
+- `score` (number): Share of the quiz's points reached, 0 to 1; 0 until submitted.
+- `complete` (boolean): Whether the quiz was submitted.
 
-Signals: `score` (number from 0 to 1, the share of the points reached; 0 before submitting) and
-`complete` (boolean, true once the answers are submitted). Both go back to their start values
-when the answers are reset.
+**Properties:**
+- `signals`: The published signals that `static signals` declares.
 
-### Usage
+**Slots:**
+- `feedback`: Optional `<webwriter-quiz-feedback>` on the whole quiz, shown after submitting.
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
+**Events:** `optionschange`
+
+**CSS parts:**
+- `final`: The card with the submit and reset buttons.
+- `result`: The total score with its progress bar, shown after submitting.
+- `feedback`: The feedback on the whole quiz, shown in a popover after submitting.
+
+**Editing config:** `content: webwriter-quiz-feedback?` · `resize: inline` · `importFormats: .gift` · `exportFormats: .gift` · `label: Task Results`
+
+## Shared attributes
+Shared by `<webwriter-choice>`, `<webwriter-order>`, `<webwriter-speech>`, `<webwriter-text>`, `<webwriter-dictation>`, `<webwriter-mark>`, `<webwriter-gap>`, `<webwriter-pairing>`, `<webwriter-categorize>`, `<webwriter-numeric>`, `<webwriter-image>`, `<webwriter-image-placements>`, `<webwriter-drawing>`:
+
+| Name (Attribute Name) | Type | Description | Default |
+| :-- | :-- | :-- | :-- |
+| `label` | `string` | The label of the task in its top row, such as `Exercise 3`. Without it, the label is the task’s position in its group (`#1`, `#2`, ...). | `""` |
+| `points` | `number` | The maximum score for this task, a number above 0. Partial credit is a share of it. | `1` |
+| `hideScoring` (`hide-scoring`) | `boolean` | Hides the points of this task in its header and result; learners still see whether the answer is correct. | `false` |
+| `rubric` | `string` | Self-check criteria for `grading-method="self-assess"`, one per line (a newline character inside the attribute value). After submitting, learners tick the criteria they met; the score is the share ticked. | `""` |
+
+Shared by `<webwriter-choice-column>`, `<webwriter-choice-row>`, `<webwriter-categorize-item>`, `<webwriter-image-placement-item>`, `<webwriter-grid-item>`:
+
+| Name (Attribute Name) | Type | Description | Default |
+| :-- | :-- | :-- | :-- |
+| `placeholder` | `string` | Placeholder text for an empty item in edit mode. Rarely needed. | `""` |
+
+Shared by `<webwriter-text>`, `<webwriter-dictation>`, `<webwriter-gap>`:
+
+| Name (Attribute Name) | Type | Description | Default |
+| :-- | :-- | :-- | :-- |
+| `ignoreCase` (`ignore-case`) | `boolean` | Ignores capitalization when comparing typed answers. | `false` |
+
+## Legacy elements
+Kept so that existing documents still work; do not use them in new content.
+
+- `<webwriter-true-false>`: Legacy true/false element kept for backwards compatibility with existing documents. New true/false tasks use `<webwriter-choice mode="true-false">`. Use `<webwriter-choice mode="true-false">`.
+
+## Examples
+Markup from the package's snippets: the most complete example of each widget variant, and one from each snippet. `…` marks a data URL shortened to its media type. Copy the structure and attribute encoding, then replace the content.
+
+<details>
+<summary>About WebWriter quiz: <code>&lt;webwriter-choice mode="multiple"&gt;</code></summary>
+
 ```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-quiz-results.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/tasks/widgets/webwriter-quiz-results.js"></script>
-<webwriter-quiz-results></webwriter-quiz-results>
+<webwriter-choice mode="multiple" grading-method="partial" points="2" solution="{&quot;aw-text&quot;:true,&quot;aw-images&quot;:true,&quot;aw-widgets&quot;:true}">
+	<p slot="prompt">What can a WebWriter document contain?</p>
+	<webwriter-choice-item id="aw-text"><p>Headings and paragraphs</p></webwriter-choice-item>
+	<webwriter-choice-item id="aw-images"><p>Images</p></webwriter-choice-item>
+	<webwriter-choice-item id="aw-install"><p>Programs that readers have to install</p></webwriter-choice-item>
+	<webwriter-choice-item id="aw-widgets"><p>Interactive widgets</p></webwriter-choice-item>
+</webwriter-choice>
 ```
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+</details>
 
-```
-npm install @webwriter/tasks
-```
+<details>
+<summary>About WebWriter quiz: <code>&lt;webwriter-choice mode="true-false"&gt;</code></summary>
 
 ```html
-<link href="@webwriter/tasks/widgets/webwriter-quiz-results.css" rel="stylesheet">
-<script type="module" src="@webwriter/tasks/widgets/webwriter-quiz-results.js"></script>
-<webwriter-quiz-results></webwriter-quiz-results>
+<webwriter-choice mode="true-false" solution="{&quot;false&quot;:true}">
+	<webwriter-quiz-hint slot="hint"><p>Think about who writes a quiz and who answers it.</p></webwriter-quiz-hint>
+	<p slot="prompt">Readers can change the tasks of a quiz while they answer it.</p>
+	<webwriter-choice-item><p></p></webwriter-choice-item>
+	<webwriter-choice-item><p></p></webwriter-choice-item>
+	<webwriter-quiz-feedback slot="feedback"><p>Authors write the tasks and set the correct answers. Readers answer the tasks, but can't change them.</p></webwriter-quiz-feedback>
+</webwriter-choice>
 ```
 
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `WebwriterQuizResults.convertFrom` | `object` | - | `{ ".gift": "importGift" }` | ✗ |
-| `WebwriterQuizResults.convertTo` | `object` | - | `{ ".gift": "exportGift" }` | ✗ |
-| `WebwriterQuizResults.options` | `Record<string, Declared<OptionDeclaration>>` | - | `{ detailedFeedback: { type: "boolean", label: (widget: { msg: MsgFn }) => widget.msg("Show detailed feedback") }, confirmSubmit: { type: "boolean", label: (widget: { msg: MsgFn }) => widget.msg("Require confirmation before submitting") }, confirmReset: { type: "boolean", label: (widget: { msg: MsgFn }) => widget.msg("Require confirmation before resetting") }, hideTaskTitle: { type: "boolean", label: (widget: { msg: MsgFn }) => widget.msg("Hide task labels") }, hidePoints: { type: "boolean", label: (widget: { msg: MsgFn }) => widget.msg("Hide points") }, }` | ✗ |
-| `WebwriterQuizResults.signals` | `object` | - | `{ score: { shape: "number", label: { _: "Score" }, description: { _: "Share of points reached from 0 to 1 (0 before submitting)." }, }, complete: { shape: "boolean", label: { _: "Submitted" }, description: { _: "True once the quiz answers have been submitted." }, }, }` | ✗ |
-| `detailedFeedback` (`detailed-feedback`) | `boolean` | Whether learners see per-answer feedback and the solution after submitting. | `false` | ✓ |
-| `confirmSubmit` (`confirm-submit`) | `boolean` | Whether learners have to confirm a dialog before submitting. | `false` | ✓ |
-| `confirmReset` (`confirm-reset`) | `boolean` | Whether learners have to confirm a dialog before resetting. | `false` | ✓ |
-| `hideTaskTitle` (`hide-task-title`) | `boolean` | Whether task labels in the header are hidden. | `false` | ✓ |
-| `hidePoints` (`hide-points`) | `boolean` | Whether the points of each task and the total score are hidden. | `false` | ✓ |
-| `signals` | `object` | Public signals for other widgets: see the class description. | `{ score: computed(() => this.#score.get()), complete: computed(() => this.#complete.get()), }` | ✗ |
-| `localize` | - | - | - | ✗ |
+</details>
 
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
+<details>
+<summary>About WebWriter quiz: <code>&lt;webwriter-mark&gt;</code></summary>
 
-## Events
-| Name | Description |
-| :--: | :---------: |
-| optionschange | - |
+```html
+<webwriter-mark grading-method="partial" solution="[2,3,5]">
+	<webwriter-quiz-hint slot="hint"><p>Look for the things an author puts on a page.</p></webwriter-quiz-hint>
+	<p slot="prompt">Mark the three kinds of content in this sentence.</p>
+	<p>Authors arrange headings, images and widgets on the page.</p>
+</webwriter-mark>
+```
 
-*[Events](https://developer.mozilla.org/en-US/docs/Web/Events) are dispatched by the widget after certain triggers.*
+</details>
 
-## CSS parts
-| Name | Description |
-| :--: | :---------: |
-| final | The card with the submit and reset buttons. |
-| result | The total score with its progress bar, shown after submitting. |
-| feedback | The feedback on the whole quiz, shown in a popover after submitting. |
+<details>
+<summary>Text: <code>&lt;webwriter-text&gt;</code></summary>
 
-*[CSS parts](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_shadow_parts) allow freely styling internals of the widget with CSS.*
+```html
+<webwriter-text ignore-case="">
+	<p slot="prompt"></p>
+</webwriter-text>
+```
 
-## Editing config
-| Name | Value |
-| :--: | :---------: |
+</details>
 
+<details>
+<summary>About WebWriter quiz: <code>&lt;webwriter-text&gt;</code></summary>
 
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
+```html
+<webwriter-text rows="4" grading-method="self-assess" show-word-count="" solution="WebWriter keeps content and widgets in standard HTML so documents remain portable, inspectable, and editable anywhere." rubric="Explains how HTML preserves authored content
+Mentions portability or browser compatibility">
+	<p slot="prompt">Why does WebWriter store documents and widgets as standard HTML?</p>
+</webwriter-text>
+```
 
-*No public methods, slots, or custom CSS properties.*
+</details>
 
+<details>
+<summary>Number: <code>&lt;webwriter-numeric&gt;</code></summary>
+
+```html
+<webwriter-numeric>
+	<p slot="prompt"></p>
+</webwriter-numeric>
+```
+
+</details>
+
+<details>
+<summary>About WebWriter quiz: <code>&lt;webwriter-gap&gt;</code></summary>
+
+```html
+<webwriter-gap ignore-case="" points="2">
+	<p slot="prompt">Pick the first answer from the dropdown and type the second.</p>
+	<p>Authors configure a widget in <webwriter-gap-item choices="[&quot;read&quot;,&quot;print&quot;]">edit</webwriter-gap-item> mode. The person who starts a live session and lets participants join is its <webwriter-gap-item>host</webwriter-gap-item>.</p>
+</webwriter-gap>
+```
+
+</details>
+
+<details>
+<summary>Dictation: <code>&lt;webwriter-dictation&gt;</code></summary>
+
+```html
+<webwriter-dictation>
+	<p slot="prompt"></p>
+	<audio controls="" preload="none"></audio>
+</webwriter-dictation>
+```
+
+</details>
+
+<details>
+<summary>About WebWriter quiz: <code>&lt;webwriter-order&gt;</code></summary>
+
+```html
+<webwriter-order points="2" grading-method="partial-position" solution="[&quot;aw-o-insert&quot;,&quot;aw-o-write&quot;,&quot;aw-o-set&quot;,&quot;aw-o-try&quot;]">
+	<p slot="prompt">Put the steps for adding a quiz to a document in order, first step first.</p>
+	<webwriter-order-item id="aw-o-insert"><p>Insert a quiz into the document</p></webwriter-order-item>
+	<webwriter-order-item id="aw-o-write"><p>Write the tasks</p></webwriter-order-item>
+	<webwriter-order-item id="aw-o-set"><p>Set the correct answers</p></webwriter-order-item>
+	<webwriter-order-item id="aw-o-try"><p>Try the quiz as a reader</p></webwriter-order-item>
+</webwriter-order>
+```
+
+</details>
+
+<details>
+<summary>About WebWriter quiz: <code>&lt;webwriter-pairing&gt;</code></summary>
+
+```html
+<webwriter-pairing points="2" solution="[[&quot;aw-m-theme&quot;,&quot;aw-m-fonts&quot;],[&quot;aw-m-snippet&quot;,&quot;aw-m-content&quot;],[&quot;aw-m-session&quot;,&quot;aw-m-host&quot;],[&quot;aw-m-widget&quot;,&quot;aw-m-activity&quot;]]">
+	<p slot="prompt">Match each concept with what it does.</p>
+	<webwriter-pairing-column>
+		<webwriter-pairing-item id="aw-m-theme"><p>Theme</p></webwriter-pairing-item>
+		<webwriter-pairing-item id="aw-m-snippet"><p>Snippet</p></webwriter-pairing-item>
+		<webwriter-pairing-item id="aw-m-session"><p>Live session</p></webwriter-pairing-item>
+		<webwriter-pairing-item id="aw-m-widget"><p>Widget</p></webwriter-pairing-item>
+	</webwriter-pairing-column>
+	<webwriter-pairing-column>
+		<webwriter-pairing-item id="aw-m-host"><p>Connects a host with participants</p></webwriter-pairing-item>
+		<webwriter-pairing-item id="aw-m-activity"><p>Adds an activity or a visualization</p></webwriter-pairing-item>
+		<webwriter-pairing-item id="aw-m-fonts"><p>Sets fonts and colors</p></webwriter-pairing-item>
+		<webwriter-pairing-item id="aw-m-content"><p>Inserts prepared content</p></webwriter-pairing-item>
+	</webwriter-pairing-column>
+	<webwriter-quiz-feedback slot="feedback"><p>Themes and snippets help authors, widgets add interaction, and live sessions let participants use a document together.</p></webwriter-quiz-feedback>
+</webwriter-pairing>
+```
+
+</details>
+
+<details>
+<summary>Groups: <code>&lt;webwriter-categorize&gt;</code></summary>
+
+```html
+<webwriter-categorize categories="[&quot;c1&quot;]" solution="{&quot;c1&quot;:[&quot;k1&quot;]}">
+	<p slot="prompt"></p>
+	<webwriter-grid-item id="c1"><p></p></webwriter-grid-item>
+	<webwriter-categorize-item id="k1"><p></p></webwriter-categorize-item>
+</webwriter-categorize>
+```
+
+</details>
+
+<details>
+<summary>About WebWriter quiz: <code>&lt;webwriter-categorize&gt;</code></summary>
+
+```html
+<webwriter-categorize categories="[&quot;aw-c-doc&quot;,&quot;aw-c-quiz&quot;]" solution="{&quot;aw-c-doc&quot;:[&quot;aw-c-text&quot;,&quot;aw-c-themes&quot;],&quot;aw-c-quiz&quot;:[&quot;aw-c-check&quot;,&quot;aw-c-hints&quot;]}">
+	<p slot="prompt">Categorize each item into authoring structure vs. learner interaction.</p>
+	<webwriter-grid-item id="aw-c-doc"><p>Document Structure</p></webwriter-grid-item>
+	<webwriter-grid-item id="aw-c-quiz"><p>Quiz Interaction</p></webwriter-grid-item>
+	<webwriter-categorize-item id="aw-c-text"><p>Headings &amp; paragraphs</p></webwriter-categorize-item>
+	<webwriter-categorize-item id="aw-c-themes"><p>Snippets &amp; themes</p></webwriter-categorize-item>
+	<webwriter-categorize-item id="aw-c-check"><p>Checking answers</p></webwriter-categorize-item>
+	<webwriter-categorize-item id="aw-c-hints"><p>Opening hints</p></webwriter-categorize-item>
+</webwriter-categorize>
+```
+
+</details>
+
+<details>
+<summary>About WebWriter quiz: <code>&lt;webwriter-speech&gt;</code></summary>
+
+```html
+<webwriter-speech grading-method="ungraded">
+	<p slot="prompt">In one or two sentences, say what you would like to build with WebWriter.</p>
+	<webwriter-quiz-feedback slot="feedback"><p>Listen to your recording. Did you name the kind of document and a widget it would use?</p></webwriter-quiz-feedback>
+</webwriter-speech>
+```
+
+</details>
+
+<details>
+<summary>About WebWriter quiz: <code>&lt;webwriter-image&gt;</code></summary>
+
+```html
+<webwriter-image markers="[{&quot;id&quot;:&quot;aw-switch&quot;,&quot;x&quot;:83.5,&quot;y&quot;:10,&quot;r&quot;:14,&quot;label&quot;:&quot;Type Switch&quot;}]">
+	<p slot="prompt">Click the button in the quiz header that changes the task type.</p>
+	<picture><img src="data:image/png;base64,…" alt="Quiz card diagram"></picture>
+</webwriter-image>
+```
+
+</details>
+
+<details>
+<summary>Image Placements: <code>&lt;webwriter-image-placements&gt;</code></summary>
+
+```html
+<webwriter-image-placements>
+	<p slot="prompt"></p>
+	<picture><img></picture>
+	<webwriter-image-placement-item><p></p></webwriter-image-placement-item>
+</webwriter-image-placements>
+```
+
+</details>
+
+<details>
+<summary>About WebWriter quiz: <code>&lt;webwriter-drawing&gt;</code></summary>
+
+```html
+<webwriter-drawing>
+	<p slot="prompt">Drawing: Sketch a wireframe for a quiz card idea on the canvas below.</p>
+	<picture slot="background"><img src="data:image/png;base64,…" alt="Wireframe sketch background"></picture>
+</webwriter-drawing>
+```
+
+</details>
+
+<details>
+<summary>About WebWriter quiz: <code>&lt;webwriter-choice mode="single"&gt;</code></summary>
+
+```html
+<webwriter-choice mode="single" solution="{&quot;aw-theme&quot;:true}">
+	<p slot="prompt">What gives a WebWriter document a consistent look, such as its fonts and colors?</p>
+	<webwriter-choice-item id="aw-theme"><p>A theme</p></webwriter-choice-item>
+	<webwriter-choice-item id="aw-snippet"><p>A snippet</p></webwriter-choice-item>
+	<webwriter-choice-item id="aw-session"><p>A live session</p></webwriter-choice-item>
+	<webwriter-quiz-feedback slot="feedback"><p>A theme changes the presentation, and the content stays the same.</p></webwriter-quiz-feedback>
+</webwriter-choice>
+```
+
+</details>
+
+<details>
+<summary>About WebWriter quiz: <code>&lt;webwriter-choice mode="single" grid&gt;</code></summary>
+
+```html
+<webwriter-choice grid="" mode="single" grading-method="partial" solution="{&quot;aw-r-insert&quot;:[&quot;aw-r-author&quot;],&quot;aw-r-open&quot;:[&quot;aw-r-reader&quot;]}">
+	<p slot="prompt">Decide whether each task belongs to authoring or reading a WebWriter document.</p>
+	<webwriter-choice-column id="aw-r-author"><p>Authoring</p></webwriter-choice-column>
+	<webwriter-choice-column id="aw-r-reader"><p>Reading</p></webwriter-choice-column>
+	<webwriter-choice-row id="aw-r-insert"><p>Insert and configure interactive widgets</p></webwriter-choice-row>
+	<webwriter-choice-row id="aw-r-open"><p>Open the exported page in a browser and check answers</p></webwriter-choice-row>
+</webwriter-choice>
+```
+
+</details>
+
+<details>
+<summary>About WebWriter quiz: <code>&lt;webwriter-choice mode="multiple" grid&gt;</code></summary>
+
+```html
+<webwriter-choice grid="" mode="multiple" grading-method="partial" solution="{&quot;aw-f-quiz&quot;:[&quot;aw-f-html&quot;,&quot;aw-f-live&quot;],&quot;aw-f-para&quot;:[&quot;aw-f-html&quot;]}">
+	<p slot="prompt">Which features apply to each WebWriter element?</p>
+	<webwriter-choice-column id="aw-f-html"><p>Saved as HTML</p></webwriter-choice-column>
+	<webwriter-choice-column id="aw-f-live"><p>Interactive in read mode</p></webwriter-choice-column>
+	<webwriter-choice-row id="aw-f-quiz"><p>Quiz widget</p></webwriter-choice-row>
+	<webwriter-choice-row id="aw-f-para"><p>Paragraph</p></webwriter-choice-row>
+</webwriter-choice>
+```
+
+</details>
+
+<details>
+<summary>About WebWriter quiz: <code>&lt;webwriter-gap mode="drag-and-drop"&gt;</code></summary>
+
+```html
+<webwriter-gap mode="drag-and-drop" points="2">
+	<p slot="prompt">Drag each term into the right blank.</p>
+	<p>A <webwriter-gap-item>theme</webwriter-gap-item> styles the page, while a <webwriter-gap-item>snippet</webwriter-gap-item> inserts prepared content.</p>
+</webwriter-gap>
+```
+
+</details>
+
+<details>
+<summary>About WebWriter quiz: <code>&lt;webwriter-gap mode="dropdown"&gt;</code></summary>
+
+```html
+<webwriter-gap mode="dropdown" points="3">
+	<p slot="prompt">Choose the right term from each dropdown.</p>
+	<p>A WebWriter document is a web page saved as <webwriter-gap-item>HTML</webwriter-gap-item>, widgets keep their content in the live <webwriter-gap-item>DOM</webwriter-gap-item>, and quizzes can go to Moodle as <webwriter-gap-item>GIFT</webwriter-gap-item> files.</p>
+</webwriter-gap>
+```
+
+</details>
+
+<details>
+<summary>About WebWriter quiz: <code>&lt;webwriter-gap grid&gt;</code></summary>
+
+```html
+<webwriter-gap grid="" ignore-case="" columns="[&quot;aw-t-mode&quot;,&quot;aw-t-action&quot;]" rows="[&quot;aw-t-author&quot;,&quot;aw-t-learner&quot;]" cells="[[&quot;aw-t-1&quot;,&quot;aw-t-2&quot;],[&quot;aw-t-3&quot;,&quot;aw-t-4&quot;]]" gaps="[&quot;aw-t-2&quot;,&quot;aw-t-4&quot;]">
+	<p slot="prompt">Complete the mode table.</p>
+	<webwriter-grid-item id="aw-t-mode"><p>Mode</p></webwriter-grid-item>
+	<webwriter-grid-item id="aw-t-action"><p>Primary action</p></webwriter-grid-item>
+	<webwriter-grid-item id="aw-t-author"><p>Authoring</p></webwriter-grid-item>
+	<webwriter-grid-item id="aw-t-learner"><p>Learner</p></webwriter-grid-item>
+	<webwriter-grid-item id="aw-t-1"><p>contenteditable</p></webwriter-grid-item>
+	<webwriter-grid-item id="aw-t-2"><p>edit</p></webwriter-grid-item>
+	<webwriter-grid-item id="aw-t-3"><p>read-only</p></webwriter-grid-item>
+	<webwriter-grid-item id="aw-t-4"><p>answer</p></webwriter-grid-item>
+</webwriter-gap>
+```
+
+</details>
+
+<details>
+<summary>About WebWriter quiz: <code>&lt;webwriter-numeric mode="input"&gt;</code></summary>
+
+```html
+<webwriter-numeric mode="input" solution="100" tolerance="0" unit="%">
+	<p slot="prompt">How much of a WebWriter document is saved in standard web HTML (0–100)?</p>
+</webwriter-numeric>
+```
+
+</details>
+
+<details>
+<summary>About WebWriter quiz: <code>&lt;webwriter-numeric mode="slider"&gt;</code></summary>
+
+```html
+<webwriter-numeric mode="slider" min="1" max="10" step="1" solution="5" tolerance="2" unit="min">
+	<p slot="prompt">Estimate about how many minutes it takes to build a short 5-task quiz in WebWriter.</p>
+</webwriter-numeric>
+```
+
+</details>
+
+<details>
+<summary>About WebWriter quiz: <code>&lt;webwriter-numeric mode="datetime"&gt;</code></summary>
+
+```html
+<webwriter-numeric mode="datetime" datetime-solution="2026-12-12T09:30">
+	<p slot="prompt">A workshop starts on 12 December 2026 at 09:30. Enter its start date and time.</p>
+</webwriter-numeric>
+```
+
+</details>
+
+<details>
+<summary>About WebWriter quiz: <code>&lt;webwriter-quiz-results&gt;</code></summary>
+
+```html
+<webwriter-quiz-results detailed-feedback="">
+	<webwriter-quiz-feedback slot="feedback"><p>You have now used every task type and subtype. In edit mode, insert your own tasks before this card, and switch a task's type in its card.</p></webwriter-quiz-feedback>
+</webwriter-quiz-results>
+```
+
+</details>
+
+## Snippets
+Examples and templates that WebWriter inserts as they are: Single/Multiple Choice (`@webwriter/tasks/snippets/choice.html`), True/False (`@webwriter/tasks/snippets/true-or-false.html`), Highlights (`@webwriter/tasks/snippets/mark.html`), Text (`@webwriter/tasks/snippets/text.html`), Number (`@webwriter/tasks/snippets/numeric.html`), Gap text (`@webwriter/tasks/snippets/gap.html`), Dictation (`@webwriter/tasks/snippets/dictation.html`), Sequence (`@webwriter/tasks/snippets/order.html`), Pairing (`@webwriter/tasks/snippets/pairing.html`), Groups (`@webwriter/tasks/snippets/categorize.html`), Voice recording (`@webwriter/tasks/snippets/speech.html`), Image Hotspots (`@webwriter/tasks/snippets/image.html`), Image Placements (`@webwriter/tasks/snippets/image-placements.html`), Sketch (`@webwriter/tasks/snippets/drawing.html`), About WebWriter quiz (`@webwriter/tasks/snippets/about-webwriter.html`).
+
+*Attributes configure a widget in HTML; properties, methods and events are its JavaScript API. Signals are values a widget publishes; a widget with an id publishes them as `#id[signal]`, which another widget's effect attribute reads. Editing config describes how [WebWriter](https://webwriter.app) treats the widget.*
+<!-- webwriter:reference:end -->
 
 ---
-*Generated with @webwriter/build@1.15.0*
+*Generated with @webwriter/build@1.16.0*

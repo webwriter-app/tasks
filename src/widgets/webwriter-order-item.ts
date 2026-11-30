@@ -36,10 +36,10 @@ const ROMAN_NUMERALS_TABLE: [number, string][] = [
 ];
 
 /**
- * A single item of a `<webwriter-order>`.
+ * One item of a `<webwriter-order>`: a direct child with a unique `id`, which the task's `solution` refers to, and
+ * one block of content, usually a `<p>`. Items take no hints.
  *
- * It must be assigned to the default slot of its parent element. Items have no hints of their
- * own; a hint on an item from an earlier version stays in the markup but is not shown.
+ * @slot - One block such as `<p>`.
  */
 @customElement("webwriter-order-item")
 export class WebwriterOrderItem extends QuizElement {

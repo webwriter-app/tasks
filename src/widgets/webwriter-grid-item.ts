@@ -21,9 +21,11 @@ type GroupPicker = {
 };
 
 /**
- * A single header, cell, or card item inside a grid quiz task.
+ * A labelled block identified by its `id`: a group heading of `<webwriter-categorize>` (in `categories`), or a header
+ * or cell of a `<webwriter-gap grid>` (in `columns`, `rows` and `cells`), with one block such as `<p>`. A gap cell's
+ * text is its answer; separate alternatives with `|`.
  *
- * It must be a direct child of its parent grid task element.
+ * @slot - One block such as `<p>`.
  */
 @customElement("webwriter-grid-item")
 export class WebwriterGridItem extends QuizElement {
@@ -131,7 +133,7 @@ export class WebwriterGridItem extends QuizElement {
 		@media print { .group-picker { display: none; } }
 	`];
 
-	/** Placeholder label shown inside an empty item in edit mode. */
+	/** Placeholder text for an empty item in edit mode. Rarely needed. */
 	@property({ type: String })
 	accessor placeholder = "";
 

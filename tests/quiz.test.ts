@@ -1092,6 +1092,30 @@ async function learnerChoice(fixture: HTMLElement) {
 		"Use current items after a DOM change");
 }
 
+async function choiceItemFeedback(fixture: HTMLElement) {
+	const choice = document.createElement("webwriter-choice");
+	addPrompt(choice, "Choose the correct answers");
+	choice.setAttribute("mode", "multiple");
+	choice.setAttribute("solution", '{"right":true}');
+	for (const id of ["right", "wrong-picked", "wrong-left"]) {
+		const item = document.createElement("webwriter-choice-item");
+		item.id = id;
+		item.textContent = id;
+		item.setAttribute("feedback-selected", `${id} selected`);
+		item.setAttribute("feedback-not-selected", `${id} not selected`);
+		choice.append(item);
+	}
+	fixture.append(choice);
+	await choice.updateComplete;
+	choice.querySelector<HTMLElement>("#wrong-picked")!.click();
+	choice.checkAnswer(true);
+	await settleUpdates();
+	const message = (id: string) => choice.querySelector(`#${id}`)!.shadowRoot!.querySelector(".feedback-message")?.textContent?.trim();
+	assert.equal(message("right"), "right not selected", "A missed correct option shows its feedback for not selecting it");
+	assert.equal(message("wrong-picked"), "wrong-picked selected", "A selected wrong option shows its feedback for selecting it");
+	assert.equal(message("wrong-left"), "wrong-left not selected", "An unselected wrong option shows its feedback for not selecting it");
+}
+
 async function textAnswers(fixture: HTMLElement) {
 	const text = document.createElement("webwriter-text") as Any;
 	text.setAttribute("ignore-case", "");
@@ -1924,6 +1948,7 @@ describe("quiz questions and <webwriter-quiz-results>", function () {
 	it("trueFalse: answers, grades and authors with the true/false tiles", () => trueFalse(fixture));
 	it("learnerOrder: shuffles order items for the learner only", () => learnerOrder(fixture));
 	it("learnerChoice: grades the learner's choice", () => learnerChoice(fixture));
+	it("choiceItemFeedback: shows each option's feedback by whether the learner selected it", () => choiceItemFeedback(fixture));
 	it("savedRecording: keeps a saved speech recording", () => savedRecording(fixture));
 	it("textAnswers: accepts several answers and points out near misses", () => textAnswers(fixture));
 	it("orderFeedback: moves items with buttons and marks them after grading", () => orderFeedback(fixture));

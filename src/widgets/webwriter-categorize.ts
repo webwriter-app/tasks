@@ -36,7 +36,6 @@ declare global {
 	}
 }
 
-type CategorizeGrading = "ungraded" | "pass-fail" | "partial" | "self-assess";
 type CategorizeSolution = Record<string, string[]>;
 
 registerQuizType({
@@ -65,9 +64,11 @@ function createGroupAnswer(document: Document) {
 }
 
 /**
- * A task where learners sort answers into named groups. Group headings are
- * `<webwriter-grid-item>` children, and answers are `<webwriter-categorize-item>` children.
- * The solution maps group IDs to the answers assigned to them.
+ * A sorting task: learners drag answers into named groups. After the prompt, author one
+ * `<webwriter-grid-item id="…">` per group heading, then one `<webwriter-categorize-item id="…">` per answer. Answers
+ * not in `solution` are distractors.
+ *
+ * @slot - The group headings, then the answers.
  */
 @customElement("webwriter-categorize")
 export class WebwriterCategorize extends WebwriterTask {
@@ -243,19 +244,19 @@ export class WebwriterCategorize extends WebwriterTask {
 
 	static gradingOptions = ["points", "gradingMethod"];
 
-	/** Whether points are awarded per correctly categorized item (`partial`) or all-or-nothing (`pass-fail`). */
+	/** `partial`: credit per answer placed in exactly its correct groups; `pass-fail`: every answer correct. */
 	@property({ type: String, attribute: "grading-method", reflect: true, useDefault: true })
-	accessor gradingMethod: CategorizeGrading = "partial";
+	accessor gradingMethod: "partial" | "pass-fail" | "self-assess" | "ungraded" = "partial";
 
-	/** Category header item IDs, in display order. */
+	/** JSON array of the group heading IDs in display order, such as `["g-mammals","g-birds"]`. */
 	@property({ type: Array, attribute: true, reflect: true, useDefault: true })
 	accessor categories: string[] = [];
 
-	/** Expected card IDs per category ID, obfuscated in markup. */
+	/** JSON object from group ID to its answer IDs, such as `{"g-mammals":["a-cat","a-whale"],"g-birds":["a-owl"]}`. */
 	@property({ type: Object, attribute: true, reflect: true, useDefault: true, converter: encryptedProperty })
-	accessor solution: CategorizeSolution = {};
+	accessor solution: Record<string, string[]> = {};
 
-	/** Allow each item to have a placement in more than one group. */
+	/** Lets an answer belong to several groups: list it under each of them in `solution`; learners can place it in each. */
 	@property({ type: Boolean, attribute: "multi-group", reflect: true })
 	accessor multiGroup = false;
 

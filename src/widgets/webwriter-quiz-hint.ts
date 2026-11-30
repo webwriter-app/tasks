@@ -10,11 +10,10 @@ declare global {
 }
 
 /**
- * A generic hint element that can be used inside a variety of elements that
- * explicitly mention it in their documentation, such as quiz tasks and choice items.
+ * A hint that learners open on request: `<webwriter-quiz-hint slot="hint">` with one or more `<p>`, the first child
+ * of a task.
  *
- * Unless otherwise specified, it should be assigned to the `hint` slot of its
- * parent element.
+ * @slot - One or more `<p>`.
  */
 @customElement("webwriter-quiz-hint")
 export class WebwriterQuizHint extends QuizElement {

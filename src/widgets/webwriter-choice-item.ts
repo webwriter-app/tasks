@@ -12,10 +12,10 @@ import { hasNonTextContent, itemContentStyles } from "../components/item-content
 import { solutionControlStyles } from "../components/solution-control-styles";
 
 /**
- * A single option of a `<webwriter-choice>`.
+ * One option of a `<webwriter-choice>`: a direct child with a unique `id`, which the task's `solution` refers to, and
+ * one block of content, usually a `<p>`. Options take no hints.
  *
- * It must be assigned to the default slot of its parent element. Options have no hints of their
- * own; a hint on an option from an earlier version stays in the markup but is not shown.
+ * @slot - One block such as `<p>`.
  */
 @customElement("webwriter-choice-item")
 export class WebwriterChoiceItem extends QuizElement {
@@ -238,13 +238,15 @@ export class WebwriterChoiceItem extends QuizElement {
 	};
 
 	/**
-	 * The feedback shown after submitting if learners selected this option.
+	 * Plain-text feedback shown under this option after submitting if the learner selected it. In a quiz, only with
+	 * `detailed-feedback`.
 	 */
 	@property({ type: String, attribute: "feedback-selected", reflect: true, useDefault: true })
 	accessor feedbackSelected: string = "";
 
 	/**
-	 * The feedback shown after submitting if learners did not select this option.
+	 * Plain-text feedback shown under this option after submitting if the learner did not select it. In a quiz, only
+	 * with `detailed-feedback`.
 	 */
 	@property({ type: String, attribute: "feedback-not-selected", reflect: true, useDefault: true })
 	accessor feedbackNotSelected: string = "";
@@ -330,7 +332,7 @@ export class WebwriterChoiceItem extends QuizElement {
 					</div>
 					${state.showFeedback
 						? html`<div class="feedback-message">
-								${state?.correct ? this.feedbackSelected : this.feedbackNotSelected}
+								${state.selected ? this.feedbackSelected : this.feedbackNotSelected}
 							</div> `
 						: nothing}
 				</div>

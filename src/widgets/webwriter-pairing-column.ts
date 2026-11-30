@@ -8,7 +8,12 @@ declare global {
 	}
 }
 
-/** One column of a Pairing task. Its authored item order is used in edit mode. */
+/**
+ * One of the two columns of a `<webwriter-pairing>`, the first on the left: it holds one or more
+ * `<webwriter-pairing-item>`. Learners see the left column as authored and the right one shuffled.
+ *
+ * @slot - The `<webwriter-pairing-item>` children.
+ */
 @customElement("webwriter-pairing-column")
 export class WebwriterPairingColumn extends LitElement {
 	static shadowRootOptions = { ...LitElement.shadowRootOptions, slotAssignment: "manual" as const };

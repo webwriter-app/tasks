@@ -49,7 +49,9 @@ registerQuizType({
 });
 
 /**
- * An answer where learners record a spoken response.
+ * A speaking task: learners record a spoken answer. With `transcript`, browser speech recognition compares their
+ * words with it (not every browser supports it). For free speaking, use `grading-method="self-assess"` with a
+ * `rubric`, or `"ungraded"`. It needs only the prompt as content.
  */
 @customElement("webwriter-speech")
 export class WebwriterSpeech extends WebwriterTask {
@@ -186,25 +188,36 @@ export class WebwriterSpeech extends WebwriterTask {
 
 	static gradingOptions = ["points", "gradingMethod"];
 
-	/** Language used for speech recognition. Defaults to the task's language. */
+	/**
+	 * BCP 47 language of the expected speech, such as `en-GB` or `fr`. Defaults to the `lang` of the task or
+	 * document.
+	 */
 	@property({ type: String, attribute: "speech-language", reflect: true, useDefault: true })
 	accessor speechLanguage = "";
 
-	/** Text expected from the learner, saved with the reference recording. */
+	/** The words learners are expected to say, as plain text; needed for automatic grading. */
 	@property({ type: String, reflect: true, useDefault: true, converter: encryptedProperty })
 	accessor transcript = "";
 
+	/** Learners have to record something before they can submit. */
 	@property({ type: Boolean, reflect: true, useDefault: true })
 	accessor required = false;
 
-	/** An existing learner recording URL supplied by the document. */
+	/** URL of a learner recording to show as the answer already given. Rarely needed. */
 	@property({ type: String, reflect: true })
 	accessor src: string | null = null;
 
-	/** Optional reference recording authored in edit mode. */
+	/**
+	 * Optional model recording, an audio URL or data URL, played to learners after submitting. Usually recorded in
+	 * the editor.
+	 */
 	@property({ type: String, reflect: true, useDefault: true, converter: encryptedProperty })
 	accessor solution = "";
 
+	/**
+	 * `transcript`: full points if the recognized words match `transcript`, ignoring case and punctuation; `partial`:
+	 * credit per word.
+	 */
 	@property({ type: String, attribute: "grading-method", reflect: true, useDefault: true })
 	accessor gradingMethod: "transcript" | "partial" | "ungraded" | "self-assess" = "transcript";
 

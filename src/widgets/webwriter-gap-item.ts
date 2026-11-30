@@ -21,10 +21,13 @@ declare global {
 }
 
 /**
- * A single gap of a `<webwriter-gap>`, whose content is the correct answer.
+ * One blank in the text of a `<webwriter-gap>`, written inline where the gap goes, such as
+ * `<p>The capital of France is <webwriter-gap-item>Paris</webwriter-gap-item>.</p>`. Its plain text is the only
+ * accepted answer (`|` is no separator here), so write the text so that no other answer fits, for example by giving
+ * the base word in parentheses after a typed gap. With `choices`, learners pick from a dropdown instead of typing.
  *
- * It must be placed inside the text assigned to the default slot of its parent
- * element.
+ * @attr {string} choices - JSON array of wrong alternatives, such as `["Rome","Madrid"]`: the gap becomes a dropdown of these and the answer, shuffled, whatever the task's `mode`. `[]` keeps it a typed gap.
+ * @slot - The correct answer as plain text.
  */
 @customElement("webwriter-gap-item")
 export class WebwriterGapItem extends QuizElement {
@@ -276,7 +279,7 @@ export class WebwriterGapItem extends QuizElement {
 		placeholder: { type: "string", label: (widget: { msg: MsgFn }) => widget.msg("Placeholder") },
 	};
 
-	/** Authors can set a placeholder for a typed answer. */
+	/** @internal Authors can set a placeholder for a typed answer. */
 	get options() {
 		return this.declarationsWithout("options", this.mode === "input" ? [] : ["placeholder"]);
 	}
@@ -307,15 +310,11 @@ export class WebwriterGapItem extends QuizElement {
 	private textObserver?: MutationObserver;
 	private pendingFocus?: "start" | "end" | "all";
 
-	/**
-	 * The placeholder shown while the gap is empty. Only applies in `input` mode.
-	 */
+	/** Text shown in an empty typed gap, such as `verb` or `past tense`. */
 	@property({ type: String, attribute: "placeholder", reflect: true, useDefault: true })
 	accessor placeholder: string = "";
 
-	/**
-	 * Legacy `|`-separated alternatives, used until this gap has its own saved choices.
-	 */
+	/** @deprecated Use `choices`. Wrong alternatives separated by `|`, read only while `choices` is absent. */
 	@property({ type: String, attribute: true, reflect: true, useDefault: true })
 	accessor distractors: string = "";
 
@@ -351,7 +350,7 @@ export class WebwriterGapItem extends QuizElement {
 		if (this.editValue !== value) this.editValue = value;
 	}
 
-	/** Focuses the internal edit input and places or selects its range. */
+	/** @internal Focuses the internal edit input and places or selects its range. */
 	focusEdit(selection: "start" | "end" | "all" = "end") {
 		if (this.editing && this.applyFocusEdit(selection)) {
 			this.pendingFocus = undefined;
