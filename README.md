@@ -1,6 +1,6 @@
 <!-- webwriter:metadata:start -->
-# Tasks (`@webwriter/tasks@3.1.3`)
-[License: MIT](LICENSE) · Version 3.1.3 · `npm install @webwriter/tasks`
+# Tasks (`@webwriter/tasks@3.2.0`)
+[License: MIT](LICENSE) · Version 3.2.0 · `npm install @webwriter/tasks`
 
 Create interactive quizzes with multiple-choice, ordering, free-text, highlighting, and speech tasks.
 <!-- webwriter:metadata:end -->
