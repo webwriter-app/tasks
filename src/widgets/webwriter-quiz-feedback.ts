@@ -9,7 +9,12 @@ declare global {
 	}
 }
 
-/** Formatted feedback authored in the feedback slot of a task. */
+/**
+ * Feedback shown after submitting, the same for every answer: `<webwriter-quiz-feedback slot="feedback">`, the last
+ * child of a task or of `<webwriter-quiz-results>`.
+ *
+ * @slot - Paragraphs, lists and other flow content.
+ */
 @customElement("webwriter-quiz-feedback")
 export class WebwriterQuizFeedback extends QuizElement {
 	static styles = css`

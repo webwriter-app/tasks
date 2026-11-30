@@ -53,9 +53,11 @@ registerQuizType({
 });
 
 /**
- * An SVG sketchpad response task powered by `@webwriter/graphic` with an optional
- * author-provided background image and an optional edit-mode comparison solution.
- * Authors can award completion credit or let learners assess their work with a rubric.
+ * A sketching task: learners draw with pens, shapes and colours on a canvas, optionally over a
+ * `<picture slot="background">` to annotate. Drawings are never checked automatically: use
+ * `grading-method="completion"`, `"self-assess"` with a `rubric`, or leave it ungraded (the default).
+ *
+ * @slot background - Optional `<picture>` that learners draw on, such as a map or diagram.
  */
 @customElement("webwriter-drawing")
 export class WebwriterDrawing extends WebwriterTask {
@@ -418,27 +420,30 @@ export class WebwriterDrawing extends WebwriterTask {
 
 	static gradingOptions = ["points", "gradingMethod"];
 
-	/** Legacy fallback background image URL or data URL when no `<picture slot="background">` child is present. */
+	/** @deprecated Add a `<picture slot="background">` child. Background image URL used when there is none. */
 	@property({ type: String, attribute: "background-src", reflect: true, useDefault: true })
 	accessor backgroundSrc = "";
 
-	/** Whether learners must draw at least one shape or stroke before submitting. */
+	/** Learners have to draw at least one stroke or shape before they can submit. */
 	@property({ type: Boolean, attribute: true, reflect: true, useDefault: true })
 	accessor required = false;
 
-	/** Canvas height in CSS pixels, including when a background image is present. */
+	/** Canvas height in CSS pixels, at least 120 (default 320), also when a background picture is present. */
 	@property({ type: Number, attribute: "canvas-height", reflect: true, useDefault: true })
-	accessor canvasHeight = DEFAULT_CANVAS_HEIGHT;
+	accessor canvasHeight: number = DEFAULT_CANVAS_HEIGHT;
 
-	/** SVG reference drawn in edit mode and shown for comparison after submission. */
+	/** Optional model drawing as SVG markup, shown after submitting. Usually drawn in the editor. */
 	@property({ type: String, attribute: true, reflect: true, useDefault: true, converter: encryptedProperty })
 	accessor solution = "";
 
-	/** When true, submitting a non-empty drawing earns full credit instead of leaving the task ungraded. */
+	/** @deprecated Use `grading-method="completion"`, which this attribute is kept in sync with. */
 	@property({ type: Boolean, attribute: "completion-credit", reflect: true, useDefault: true })
 	accessor completionCredit = false;
 
-	/** How to grade the drawing, if at all. */
+	/**
+	 * `ungraded`: no score; `completion`: full points for any non-empty drawing; `self-assess`: learners use
+	 * `rubric`. Other values count as `ungraded`.
+	 */
 	@property({
 		type: String,
 		attribute: "grading-method",

@@ -21,7 +21,12 @@ type AnswerCardView = {
 	correction: string | null;
 };
 
-/** One editable answer in the Groups task. */
+/**
+ * One answer of a `<webwriter-categorize>` that learners sort into a group: a direct child after the group headings,
+ * with a unique `id` and one block such as `<p>`.
+ *
+ * @slot - One block such as `<p>`.
+ */
 @customElement("webwriter-categorize-item")
 export class WebwriterCategorizeItem extends WebwriterGridItem {
 	static scopedElements = { "sl-icon": SlIcon };

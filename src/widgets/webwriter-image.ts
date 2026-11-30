@@ -33,7 +33,6 @@ declare global {
 	}
 }
 
-type ImageGrading = "ungraded" | "pass-fail" | "partial" | "self-assess";
 type MarkerKind = "hotspot" | "label";
 type HotspotShape = "circle" | "rectangle";
 type ResizeEdge = "left" | "right" | "top" | "bottom";
@@ -131,7 +130,12 @@ registerQuizType({
 });
 
 /**
- * Learners find hidden regions and match labels to numbered markers on the same image.
+ * An image task on one `<picture><img src="…" alt="…"></picture>` child after the prompt: learners click hidden
+ * regions (hotspots) or drag labels onto numbered pins, listed in `markers`. A hotspot's `label` names it in
+ * feedback, and clicks that hit no hotspot count against the learner. A pin takes its `label` text; pins with the
+ * same text are interchangeable. Hotspots and pins can be mixed.
+ *
+ * @slot - The `<picture>` (or `<img>`).
  */
 @customElement("webwriter-image")
 export class WebwriterImage extends WebwriterTask {
@@ -657,19 +661,26 @@ export class WebwriterImage extends WebwriterTask {
 
 	static gradingOptions = ["points", "gradingMethod"];
 
-	/** Legacy fallback image URL or data URL when no slotted `<picture slot="media">` is present. */
+	/** @deprecated Add a `<picture><img src="…" alt="…"></picture>` child. Image URL used when there is none. */
 	@property({ type: String, attribute: true, reflect: true, useDefault: true })
 	accessor src = "";
 
-	/** Legacy fallback alt text for `src`. */
+	/** @deprecated Set `alt` on the `<img>` of the `<picture>` child. Alternative text for `src`. */
 	@property({ type: String, attribute: true, reflect: true, useDefault: true })
 	accessor alt = "";
 
-	/** How partial vs all-or-nothing credit is computed across markers. */
+	/**
+	 * `partial`: credit per hotspot found, pin labelled or piece placed right (wrong hotspot clicks subtract);
+	 * `pass-fail`: everything right, no wrong clicks.
+	 */
 	@property({ type: String, attribute: "grading-method", reflect: true, useDefault: true })
-	accessor gradingMethod: ImageGrading = "partial";
+	accessor gradingMethod: "partial" | "pass-fail" | "self-assess" | "ungraded" = "partial";
 
-	/** Authored target markers on the image (`x`, `y`, `r` in `%`), obfuscated in markup. */
+	/**
+	 * JSON array of targets, such as `[{"id":"m1","x":30,"y":40,"r":8,"label":"Heart"}]`: centre `x`/`y` and radius
+	 * `r` in % of the image. `"kind":"label"` makes a pin; `"shape":"rectangle"` with `width` and `height` in % a
+	 * rectangle; image placements add `pieceId`.
+	 */
 	@property({ type: Array, attribute: true, reflect: true, useDefault: true, converter: encryptedProperty })
 	accessor markers: ImageMarker[] = [];
 

@@ -21,11 +21,6 @@ declare global {
 	}
 }
 
-type OrderDirection = "ascending" | "descending";
-type OrderNumberingStyle = "none" | "numeric" | "alphabetic" | "roman";
-type OrderGradingMethod = "ungraded" | "pass-fail" | "partial-position" | "partial-relative" | "self-assess";
-type OrderSolution = string[];
-
 function createOrderItem(document: Document) {
 	const item = document.createElement("webwriter-order-item");
 	item.id = "ww" + crypto.randomUUID();
@@ -48,12 +43,11 @@ registerQuizType({
 });
 
 /**
- * An answer where learners drag items into the correct order.
+ * A sequencing task: learners drag or move the items into the correct order; they see them shuffled. After the
+ * prompt, author two or more `<webwriter-order-item id="…">` children in their correct order and list the same IDs in
+ * `solution`. Without `solution`, the authored order counts.
  *
- * The items must be `<webwriter-order-item>` elements assigned to the default
- * slot.
- *
- * Conversion: the items can be converted to an `ol` in their correct order.
+ * @slot - The `<webwriter-order-item>` children.
  */
 @customElement("webwriter-order")
 export class WebwriterOrder extends WebwriterTask {
@@ -158,48 +152,36 @@ export class WebwriterOrder extends WebwriterTask {
 	static gradingOptions = ["points", "gradingMethod"];
 
 	/**
-	 * The direction in which the items are numbered.
-	 *
-	 * - `ascending`: The first item carries the lowest position.
-	 * - `descending`: The first item carries the highest position.
+	 * `ascending`: the top position is 1 (or A, I); `descending`: the top position has the highest number, as in a
+	 * ranking from last to first.
 	 */
 	@property({ type: String, attribute: "direction", reflect: true, useDefault: true })
-	accessor direction: OrderDirection = "ascending";
+	accessor direction: "ascending" | "descending" = "ascending";
 
-	/**
-	 * How the position of each item is labelled.
-	 *
-	 * - `none`: No position is shown.
-	 * - `numeric`: Arabic numerals (1., 2., 3., ...).
-	 * - `alphabetic`: Latin letters (A., B., C., ...).
-	 * - `roman`: Roman numerals (I., II., III., ...).
-	 */
+	/** Position labels: `numeric` 1. 2. 3., `alphabetic` A. B. C., `roman` I. II. III., or `none`. */
 	@property({ type: String, attribute: "numbering-style", reflect: true, useDefault: true })
-	accessor numberingStyle: OrderNumberingStyle = "numeric";
+	accessor numberingStyle: "none" | "numeric" | "alphabetic" | "roman" = "numeric";
 
 	/**
-	 * How the score of this answer is calculated.
-	 *
-	 * - `pass-fail`: Full score only if every item is in its correct position.
-	 * - `partial-position`: Credit for each item in its correct position.
-	 * - `partial-relative`: Credit for each pair in the correct relative order.
-	 * - `ungraded`: Record responses without scoring.
+	 * `pass-fail`: every item in place; `partial-position`: credit per item in its place; `partial-relative` (legacy
+	 * `partial-sequence`): credit per pair of items in the right order.
 	 */
 	@property({
 		type: String, attribute: "grading-method", reflect: true, useDefault: true,
 		converter: value => value === "partial-sequence" ? "partial-relative" : value,
 	})
-	accessor gradingMethod: OrderGradingMethod = "pass-fail";
+	accessor gradingMethod: "pass-fail" | "partial-position" | "partial-relative" | "self-assess" | "ungraded" = "pass-fail";
 
-	/** Whether reversing the solution sequence also counts as correct. */
+	/** Whether the reversed sequence also counts as correct, for sequences that may be read in either direction. */
 	@property({ type: Boolean, attribute: "accept-reverse", reflect: true, useDefault: true })
 	accessor acceptReverse = false;
 
 	/**
-	 * The IDs of the items in their correct order. It is obfuscated in the markup so that learners cannot read it directly.
+	 * JSON array of the item IDs in their correct order, such as `["step-1","step-2","step-3"]`. Omit it to make the
+	 * authored order correct; `[]` accepts nothing.
 	 */
 	@property({ type: Array, attribute: true, reflect: true, useDefault: true, converter: encryptedProperty })
-	accessor solution: OrderSolution = [];
+	accessor solution: string[] = [];
 
 	private orderItems = new QuizItems<WebwriterOrderItem>(this, "webwriter-order-item", () => true);
 

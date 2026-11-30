@@ -195,13 +195,15 @@ export abstract class ChoiceGridTask extends GridTask {
 		return base;
 	}
 
-	/** When true, no answer key is stored or graded (for survey / rating / Likert scales). */
+	/** Grid only: the same as `grading-method="ungraded"`, which is preferred; the two stay in sync. */
 	@property({ type: Boolean, attribute: true, reflect: true, useDefault: true })
 	accessor ungraded = false;
 
+	/** @deprecated Column IDs of grids made of `<webwriter-grid-item>`; use `<webwriter-choice-column>` children instead. */
 	@property({ type: Array, attribute: "columns", reflect: true, useDefault: true })
 	private accessor legacyColumns: string[] = [];
 
+	/** @deprecated Row IDs of grids made of `<webwriter-grid-item>`; use `<webwriter-choice-row>` children instead. */
 	@property({ type: Array, attribute: "rows", reflect: true, useDefault: true })
 	private accessor legacyRows: string[] = [];
 

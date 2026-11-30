@@ -68,6 +68,9 @@ export const textToleranceOptions = {
 /**
  * Base class for a task. Put the prompt in the named slot and implement the answer UI.
  *
+ * @slot prompt - Required: one `<p>` with the question or instruction.
+ * @slot hint - Optional `<webwriter-quiz-hint>` as the first child.
+ * @slot feedback - Optional `<webwriter-quiz-feedback>` as the last child.
  * @part card - The card that holds the task.
  * @part title - The generated task label ("#1").
  * @part prompt - The prompt of the task.
@@ -772,15 +775,15 @@ export abstract class WebwriterTask extends QuizElement implements QuizTaskEleme
 	static actions = {};
 
 	static signals = {
+		/** Share of the points reached, 0 to 1; 0 until submitted and when ungraded. */
 		score: {
 			shape: "number",
 			label: { _: "Score" },
-			description: { _: "Share of points reached from 0 to 1 (0 before submitting)." },
 		},
+		/** Whether the task was submitted. */
 		complete: {
 			shape: "boolean",
 			label: { _: "Submitted" },
-			description: { _: "True once the task has been submitted." },
 		},
 	};
 
@@ -803,7 +806,7 @@ export abstract class WebwriterTask extends QuizElement implements QuizTaskEleme
 	/** @internal Response options available in Configure regardless of grading. */
 	static answerOptions: readonly string[] = [];
 
-	/** The label of the task in its top row. Without it, the label is the task’s position in its group. */
+	/** The label of the task in its top row, such as `Exercise 3`. Without it, the label is the task’s position in its group (`#1`, `#2`, ...). */
 	@property({ type: String, attribute: "label", reflect: true, useDefault: true })
 	accessor label = "";
 
@@ -812,15 +815,18 @@ export abstract class WebwriterTask extends QuizElement implements QuizTaskEleme
 		return `#${Math.max(0, taskGroupOf(this).indexOf(this)) + 1}`;
 	}
 
-	/** The maximum score for this task. */
+	/** The maximum score for this task, a number above 0. Partial credit is a share of it. */
 	@property({ type: Number, attribute: "points", reflect: true, useDefault: true })
 	accessor points = 1;
 
-	/** Hide the grading badge and point values on this task. */
+	/** Hides the points of this task in its header and result; learners still see whether the answer is correct. */
 	@property({ type: Boolean, attribute: "hide-scoring", reflect: true, useDefault: true })
 	accessor hideScoring = false;
 
-	/** Newline-separated self-assessment criteria. */
+	/**
+	 * Self-check criteria for `grading-method="self-assess"`, one per line (a newline character inside the attribute
+	 * value). After submitting, learners tick the criteria they met; the score is the share ticked.
+	 */
 	@property({ type: String, reflect: true, useDefault: true })
 	accessor rubric = "";
 
@@ -833,7 +839,7 @@ export abstract class WebwriterTask extends QuizElement implements QuizTaskEleme
 	#scoreSignal = signal(0);
 	#completeSignal = signal(false);
 
-	/** Public signals for other widgets: `score` (0 to 1) and `complete` (submitted). */
+	/** The published signals that `static signals` declares. */
 	signals = {
 		score: computed(() => this.#scoreSignal.get()),
 		complete: computed(() => this.#completeSignal.get()),

@@ -217,27 +217,30 @@ export abstract class GapGridTask extends GridTask {
 		return this.declarationsWithout("options", [], GapGridTask.gridOptions);
 	}
 
-	/** Whether learners see the top column header row. */
+	/** Grid only: learners see the header row from `columns`. On by default; saved markup cannot turn it off yet. */
 	@property({ type: Boolean, attribute: "show-column-headers", reflect: true, useDefault: true })
 	accessor showColumnHeaders = true;
 
-	/** Whether learners see the leading row header column. */
+	/** Grid only: learners see the header column from `rows`. On by default; saved markup cannot turn it off yet. */
 	@property({ type: Boolean, attribute: "show-row-headers", reflect: true, useDefault: true })
 	accessor showRowHeaders = true;
 
-	/** Column header item IDs. */
+	/** Grid only: JSON array of the `<webwriter-grid-item>` IDs that head the columns, such as `["h-name","h-year"]`. */
 	@property({ type: Array, attribute: true, reflect: true, useDefault: true })
 	accessor columns: string[] = [];
 
-	/** Row header item IDs. */
+	/** Grid only: JSON array of the `<webwriter-grid-item>` IDs that head the rows, top to bottom. */
 	@property({ type: Array, attribute: true, reflect: true, useDefault: true })
 	accessor rows: string[] = [];
 
-	/** Matrix of body cell item IDs indexed `[rowIndex][colIndex]`. */
+	/** Grid only: JSON array with one array per row of the cell item IDs in column order, such as `[["a1","a2"],["b1","b2"]]`. */
 	@property({ type: Array, attribute: true, reflect: true, useDefault: true })
 	accessor cells: string[][] = [];
 
-	/** IDs of body cells that act as gaps. */
+	/**
+	 * Grid only: JSON array of the cell IDs that are blanks. A blank's text is its answer (separate accepted
+	 * alternatives with `|`); the other cells show their text.
+	 */
 	@property({ type: Array, attribute: true, reflect: true, useDefault: true })
 	accessor gaps: string[] = [];
 

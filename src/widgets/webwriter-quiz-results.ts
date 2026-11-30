@@ -40,29 +40,12 @@ type QuizResult = { score: number; maximum: number; correct: number; partial: nu
 type TaskScore = { share: number | undefined; maximum: number };
 
 /**
- * The results card of a quiz. Without it, each task is checked on its own. With it, the
- * tasks are submitted, graded and reset together here, and learners see their score, how many
- * tasks they got right, and the feedback on the whole quiz. Optionally, author that feedback in
- * a `<webwriter-quiz-feedback>` assigned to the `feedback` slot.
+ * The results card that turns tasks into one quiz: learners submit, see their total score and reset all tasks here,
+ * instead of checking each task on its own. Place it after the tasks it grades. A task belongs to the first results
+ * card after it, and tasks after the last card belong to that one, so one card anywhere grades all tasks, and several
+ * cards divide a document into several quizzes. In the editor, it imports and exports Moodle GIFT files.
  *
- * A task belongs to the first Task Results widget that follows it in the document. Tasks
- * after the last one belong to that one, so a single Task Results widget anywhere grades all
- * tasks, and several of them divide a document into several quizzes.
- *
- * Insert the card after the tasks it grades, and further tasks before it.
- *
- * Conversions: the card imports and exports GIFT (`.gift`, Moodle's plain-text format) for
- * true/false, single and multiple choice, short answer and numeric, essay, matching (pairing) and
- * missing-word (gap) tasks. Order, mark and speech tasks have no GIFT form and are written
- * as comments on export. GIFT keeps plain text only (formatting, hints, feedback, points and
- * grading settings are dropped) and cannot carry the case option, so imported text answers are
- * case sensitive. A short answer keeps all its accepted answers. Imported tasks are inserted
- * before the card.
- *
- * Signals: `score` (number from 0 to 1, the share of the points reached; 0 before submitting) and
- * `complete` (boolean, true once the answers are submitted). Both go back to their start values
- * when the answers are reset.
- *
+ * @slot feedback - Optional `<webwriter-quiz-feedback>` on the whole quiz, shown after submitting.
  * @part final - The card with the submit and reset buttons.
  * @part result - The total score with its progress bar, shown after submitting.
  * @part feedback - The feedback on the whole quiz, shown in a popover after submitting.
@@ -297,20 +280,21 @@ export class WebwriterQuizResults extends QuizElement implements QuizResultsElem
 	};
 
 	static signals = {
+		/** Share of the quiz's points reached, 0 to 1; 0 until submitted. */
 		score: {
 			shape: "number",
 			label: { _: "Score" },
-			description: { _: "Share of points reached from 0 to 1 (0 before submitting)." },
 		},
+		/** Whether the quiz was submitted. */
 		complete: {
 			shape: "boolean",
 			label: { _: "Submitted" },
-			description: { _: "True once the quiz answers have been submitted." },
 		},
 	};
 
 	/**
-	 * Whether learners see per-answer feedback and the solution after submitting.
+	 * Shows learners per-answer feedback and the solutions after submitting the quiz. A task checked on its own
+	 * always shows them.
 	 */
 	@property({ type: Boolean, attribute: "detailed-feedback", reflect: true, useDefault: true })
 	accessor detailedFeedback: boolean = false;
@@ -327,12 +311,13 @@ export class WebwriterQuizResults extends QuizElement implements QuizResultsElem
 	@property({ type: Boolean, attribute: "confirm-reset", reflect: true, useDefault: true })
 	accessor confirmReset: boolean = false;
 
-	/** Whether task labels in the header are hidden. */
+	/** Hides the label (such as `#1`) in the header of each task of this quiz. */
 	@property({ type: Boolean, attribute: "hide-task-title", reflect: true, useDefault: true })
 	accessor hideTaskTitle = false;
 
 	/**
-	 * Whether the points of each task and the total score are hidden.
+	 * Hides the points of each task of this quiz and the total score with its percentage; learners still see how
+	 * many tasks they got right.
 	 */
 	@property({ type: Boolean, attribute: "hide-points", reflect: true, useDefault: true })
 	accessor hidePoints: boolean = false;
@@ -354,7 +339,7 @@ export class WebwriterQuizResults extends QuizElement implements QuizResultsElem
 	#score = signal(0);
 	#complete = signal(false);
 
-	/** Public signals for other widgets: see the class description. */
+	/** The published signals that `static signals` declares. */
 	signals = {
 		score: computed(() => this.#score.get()),
 		complete: computed(() => this.#complete.get()),

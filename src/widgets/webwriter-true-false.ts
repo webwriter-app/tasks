@@ -20,6 +20,8 @@ type TrueFalseGradingMethod = "pass-fail" | "ungraded" | "self-assess";
 /**
  * Legacy true/false element kept for backwards compatibility with existing documents.
  * New true/false tasks use `<webwriter-choice mode="true-false">`.
+ *
+ * @deprecated Use `<webwriter-choice mode="true-false">`.
  */
 @customElement("webwriter-true-false")
 export class WebwriterTrueFalse extends WebwriterTask {
