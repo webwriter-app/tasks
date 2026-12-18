@@ -1,6 +1,6 @@
 import SlIconButton from "@shoelace-style/shoelace/dist/components/icon-button/icon-button.component.js";
 import SlIcon from "@shoelace-style/shoelace/dist/components/icon/icon.component.js";
-import "@shoelace-style/shoelace/dist/themes/light.css";
+import "@webwriter/lit/shoelace.css";
 import { LitElementWw } from "@webwriter/lit";
 import { widgetPermissions } from "@webwriter/lit/permissions";
 import { transaction } from "@webwriter/widget/transaction";

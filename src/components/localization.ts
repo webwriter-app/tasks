@@ -1,7 +1,6 @@
 import type { msg } from "@lit/localize";
 import { runtimeMsg } from "@lit/localize/internal/runtime-msg.js";
-import { LitElementWw, resolveDeclarations } from "@webwriter/lit";
-import { widgetOptionType } from "@webwriter/widget/widget-options";
+import { LitElementWw, type OptionDeclaration } from "@webwriter/lit";
 import { localizer, type LocalizeOptions } from "@webwriter/lit/localize";
 import { Permissions } from "@webwriter/lit/permissions";
 import type { PropertyValues } from "lit";
@@ -39,15 +38,12 @@ export class QuizElement extends LitElementWw {
 		return this.#permissions.editing;
 	}
 
-	/** The static declarations of this class as the editor reads them, without the entries that do not apply at the moment. */
-	protected declarationsWithout(kind: "options" | "actions", omitted: string[], declared: object | undefined = (this.constructor as typeof LitElementWw)[kind]) {
-		const resolved: Record<string, object> = resolveDeclarations(this, declared as never) ?? {};
-		const entries = Object.entries(resolved).filter(([name]) => !omitted.includes(name));
-		if (kind === "options") {
-			const order = (declaration: object) => Number("type" in declaration && widgetOptionType(declaration.type) === "boolean");
-			entries.sort(([, a], [, b]) => order(a) - order(b));
-		}
-		return Object.fromEntries(entries);
+	/** Keep applicable options in declaration order, with checkboxes and switches before buttons. */
+	protected visibleOptions(options: Record<string, OptionDeclaration>, omitted: string[] = []) {
+		const order = (declaration: OptionDeclaration) => declaration.type === "button" || declaration.type === "file" ? 2 : Number(declaration.type === "checkbox" || declaration.type === "switch");
+		return Object.fromEntries(Object.entries(options)
+			.filter(([name]) => !omitted.includes(name))
+			.sort(([, a], [, b]) => order(a) - order(b)));
 	}
 
 	protected get msg() {

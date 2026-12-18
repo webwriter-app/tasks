@@ -1,3 +1,4 @@
+import { widgetInternals } from "@webwriter/widget";
 import SlIcon from "@shoelace-style/shoelace/dist/components/icon/icon.component.js";
 import PlusIcon from "@tabler/icons/outline/plus.svg";
 import { css, html, nothing } from "lit";
@@ -282,9 +283,9 @@ export abstract class ChoiceGridHeader extends WebwriterGridItem {
 		}
 	`];
 
-	#internals = this.attachInternals();
+	#internals = widgetInternals(this);
 
-	get selectionStates() { return this.#internals.states; }
+	get editorStates() { return this.#internals.states; }
 
 	private keepSelectionOnLabelPress(event: MouseEvent) {
 		// Keep the existing caret until WebWriter captures the label on click.

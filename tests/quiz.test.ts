@@ -2,7 +2,7 @@
 import "mocha/mocha.js";
 import { assert } from "chai";
 import { getMochaConfig } from "@webwriter/build/test";
-import { widgetDeclarations, widgetOptionType } from "@webwriter/widget/widget-options";
+import { widgetControls, widgetDeclarations } from "@webwriter/widget/widget-options";
 import { findQuizTypeById, registerQuizType } from "../src/model/quiz-api";
 import "../src/widgets/webwriter-choice";
 import "../src/widgets/webwriter-choice-item";
@@ -48,10 +48,9 @@ const taskSections: [string, string[]][] = [
 ];
 
 function action(element: HTMLElement, label: string) {
-	const methods = element as unknown as Record<string, () => void> & {
-		actions: Record<string, { label: string }>;
-	};
-	const name = Object.keys(methods.actions).find(name => methods.actions[name].label === label);
+	const methods = element as unknown as Record<string, () => void>;
+	const buttons = widgetControls(element).buttons as Record<string, { label: string }>;
+	const name = Object.keys(buttons).find(name => buttons[name].label === label);
 	assert.ok(name, `Missing drawer action ${label}`);
 	methods[name]();
 }
@@ -177,7 +176,7 @@ async function authoring(fixture: HTMLElement) {
 		assert.ok(current.contains(prompt), `Switching to ${label} keeps the prompt`);
 		if (label === "Text") assert.ok(current.hasAttribute("ignore-case"), "New text questions ignore capitalization");
 		if (label === "Gap text") {
-			assert.notProperty(widgetDeclarations(current, "options"), "mode");
+			assert.notProperty(widgetDeclarations(current), "mode");
 			assert.notExists(current.shadowRoot!.querySelector('#task-configuration input[name="widget-header-mode"]'));
 		}
 		if (label === "Image Hotspots") assert.notExists(current.shadowRoot!.querySelector('#task-configuration input[name="widget-header-mode"]'));
@@ -443,21 +442,21 @@ async function editControlsFollowActivity(fixture: HTMLElement) {
 	assert.ok(shown(choice, ".edit-toolbar") && shown(choice, ".configure-label") && shown(choice, ".single-choice-switch") && !shown(results, ".edit-toolbar"), "The caret in the prompt shows the controls of that question only");
 	assert.ok(header() === idle, "Showing the controls moves nothing");
 
-	results.selectionStates.add("ww-element-selected");
+	results.editorStates.add("ww-element-selected");
 	await settle();
 	clickButton(results.shadowRoot!, "Feedback");
 	document.getSelection()!.collapse(results.querySelector("webwriter-quiz-feedback p")!.firstChild!, 1);
-	results.selectionStates.delete("ww-element-selected");
+	results.editorStates.delete("ww-element-selected");
 	await settle();
 	assert.ok(shown(results, ".edit-toolbar") && shown(results, ".feedback-toggle") && !shown(choice, ".edit-toolbar"),
 		"The caret in the overall feedback shows the controls of the results card");
 	assert.ok(results.shadowRoot!.querySelector(".feedback-popover:popover-open"), "Editing results feedback keeps the popover open");
 
 	document.getSelection()!.collapse(fixture.querySelector("#outside")!.firstChild!, 1);
-	choice.selectionStates.add("ww-element-selected");
+	choice.editorStates.add("ww-element-selected");
 	await settle();
 	assert.ok(shown(choice, ".edit-toolbar"), "The editor's selection of the card shows its controls");
-	choice.selectionStates.delete("ww-element-selected");
+	choice.editorStates.delete("ww-element-selected");
 	await settle();
 	assert.ok(!shown(choice, ".edit-toolbar"), "The controls hide again once the card is no longer selected");
 	fixture.removeAttribute("style");
@@ -563,6 +562,8 @@ async function headerEditors(fixture: HTMLElement) {
 	assert.ok(tfLabelStyle.opacity === "1" && tfLabelStyle.pointerEvents !== "none" && tfLabelStyle.position !== "absolute" && tfLabelInput.getBoundingClientRect().height > 0,
 		"True/False label input is visible and interactive");
 	tfLabelInput.value = "Bonus";
+	assert.ok(tfLabelInput.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", isComposing: true, bubbles: true, composed: true, cancelable: true })), "confirming a character leaves the label editor open");
+	assert.ok(trueFalse.getAttribute("label") !== "Bonus");
 	tfLabelInput.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, composed: true, cancelable: true }));
 	await settleUpdates();
 	assert.ok(trueFalse.getAttribute("label") === "Bonus" && tfRoot.querySelector(".title")?.textContent === "Bonus",
@@ -645,7 +646,7 @@ async function authoringPreview(fixture: HTMLElement) {
 	const before = layout();
 	assert.equal(getComputedStyle(emptyTrigger).visibility, "hidden");
 	assert.equal(getComputedStyle(emptyFeedback).visibility, "hidden");
-	task.selectionStates.add("ww-element-selected");
+	task.editorStates.add("ww-element-selected");
 	await until(() => getComputedStyle(emptyTrigger).opacity === "0.5", "a selected task shows the vacant hint at half opacity");
 	const vacantColor = getComputedStyle(emptyTrigger.shadowRoot!.querySelector(".trigger")!).color;
 	assert.equal(getComputedStyle(emptyFeedback).opacity, "0.5");
@@ -881,7 +882,7 @@ async function feedbackPopover(fixture: HTMLElement) {
 	const trigger = root.querySelector<HTMLElement>(".feedback-toggle")!;
 	const panel = root.querySelector<HTMLElement>(".feedback-popover")!;
 	assert.equal(getComputedStyle(trigger).visibility, "hidden", "An idle task hides its Feedback control");
-	task.selectionStates.add("ww-element-selected");
+	task.editorStates.add("ww-element-selected");
 	await until(() => getComputedStyle(trigger).visibility === "visible", "Selecting the task shows its Feedback control");
 	assert.equal(check.nextElementSibling, trigger);
 	assert.isNotNull(trigger.querySelector("sl-icon"));
@@ -945,7 +946,7 @@ async function resultsFeedback(fixture: HTMLElement) {
 	assert.equal(submit.nextElementSibling, reset);
 	assert.equal(reset.nextElementSibling, trigger);
 	assert.equal(getComputedStyle(trigger).visibility, "hidden", "An idle results card hides its Feedback control");
-	results.selectionStates.add("ww-element-selected");
+	results.editorStates.add("ww-element-selected");
 	await until(() => getComputedStyle(trigger).visibility === "visible", "Selecting the results card shows its Feedback control");
 	const height = results.getBoundingClientRect().height;
 	trigger.click();
@@ -1311,7 +1312,14 @@ async function mixedQuiz(fixture: HTMLElement) {
 	const unanswered = quiz.shadowRoot!.querySelector(".unanswered");
 	assert.ok(unanswered?.textContent.includes("1 task is unanswered.") && unanswered.querySelector(".link")?.textContent.trim() === "Go to task 1",
 		"Say next to Submit which question is unanswered");
+	const answers = first.shadowRoot!.querySelector('[role="radiogroup"]')!;
+	assert.equal(answers.getAttribute("aria-invalid"), "true");
+	assert.equal(answers.getAttribute("aria-describedby"), first.shadowRoot!.querySelector(".required-warning")!.id);
 	first.shadowRoot!.querySelector<HTMLInputElement>('input[value="true"]')!.click();
+	await settleUpdates();
+	assert.isFalse(answers.hasAttribute("aria-invalid"));
+	assert.notExists(first.shadowRoot!.querySelector(".required-warning"));
+	assert.notExists(quiz.shadowRoot!.querySelector(".unanswered"), "fixing the last answer clears the summary before resubmission");
 	clickButton(quiz.shadowRoot!, "Submit");
 	await settleUpdates();
 	assert.ok(quiz.shadowRoot!.querySelector(".total-result strong")?.textContent.replace(/\s+/g, " ").trim() === "5 of 5 points",
@@ -1381,10 +1389,10 @@ async function promptIsolation(fixture: HTMLElement) {
 		assert.equal(style.getPropertyValue("--helper-action-color"), style.getPropertyValue(`--sl-color-primary-${shade}`));
 	};
 	for (const [task, button] of [[mark, markButton], [gap, gapButton]] as const) {
-		task.selectionStates.add("ww-element-selected");
+		task.editorStates.add("ww-element-selected");
 		await until(() => getComputedStyle(button).visibility === "visible", "The disabled button is visible on a selected task");
 		assertPrimaryStyle(button, "300");
-		task.selectionStates.delete("ww-element-selected");
+		task.editorStates.delete("ww-element-selected");
 	}
 
 	const punctuation = document.createTextNode("  ... ");
@@ -1644,8 +1652,8 @@ describe("quiz questions and <webwriter-quiz-results>", function () {
 		await settleUpdates();
 		for (const task of Array.from(fixture.children) as WebwriterTask[]) {
 			const root = task.shadowRoot!;
-			const options = widgetDeclarations(task, "options");
-			const checks = Object.values(options).map(option => widgetOptionType((option as { type?: unknown }).type) === "boolean");
+			const options = widgetControls(task).fields;
+			const checks = Object.values(options).map(option => ["checkbox", "switch"].includes((option as { type: string }).type));
 			assert.notInclude(checks.slice(checks.indexOf(true)), false, `${task.localName} puts drawer checkboxes last`);
 			assert.notProperty(options, "correctMessage");
 			assert.notProperty(options, "wrongMessage");
@@ -1658,8 +1666,8 @@ describe("quiz questions and <webwriter-quiz-results>", function () {
 			}
 			const grading = options.gradingMethod as { options: { value: string }[] };
 			assert.isAtLeast(Object.keys(options).indexOf("hideScoring"), 3, `${task.localName} keeps Hide scoring after the primary drawer fields`);
-			assert.notProperty(options.hideScoring as object, "group", task.localName);
-			assert.notProperty(widgetDeclarations(task, "optionGroups"), "advanced", task.localName);
+			assert.isUndefined((options.hideScoring as { group?: string }).group, task.localName);
+			assert.notProperty(widgetControls(task).groups, "advanced", task.localName);
 			assert.notInclude(configure.textContent, "Hide scoring", task.localName);
 			assert.equal(grading.options.filter(option => option.value === "self-assess").length, 1, task.localName);
 			assert.equal(grading.options[grading.options.findIndex(option => option.value === "ungraded") - 1]?.value,

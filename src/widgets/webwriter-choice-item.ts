@@ -1,5 +1,4 @@
-import type { Declared, OptionDeclaration } from "@webwriter/lit";
-import type { MsgFn } from "@lit/localize";
+import { str } from "@lit/localize";
 import SlIcon from "@shoelace-style/shoelace/dist/components/icon/icon.component.js";
 import { css, html, nothing } from "lit";
 import { customElement, property } from "lit/decorators.js";
@@ -232,10 +231,12 @@ export class WebwriterChoiceItem extends QuizElement {
 		"sl-icon": SlIcon,
 	};
 
-	static options: Record<string, Declared<OptionDeclaration>> = {
-		feedbackSelected: { type: "string", label: (widget: { msg: MsgFn }) => widget.msg("Feedback if selected") },
-		feedbackNotSelected: { type: "string", label: (widget: { msg: MsgFn }) => widget.msg("Feedback if not selected") },
-	};
+	get options() {
+		return this.visibleOptions({
+			feedbackSelected: { type: "text", label: this.msg("Feedback if selected") },
+			feedbackNotSelected: { type: "text", label: this.msg("Feedback if not selected") },
+		});
+	}
 
 	/**
 	 * Plain-text feedback shown under this option after submitting if the learner selected it. In a quiz, only with
@@ -282,6 +283,8 @@ export class WebwriterChoiceItem extends QuizElement {
 			return html`<slot></slot>`;
 		}
 		const state = parent.getChoiceState(this.id);
+		const position = [...parent.querySelectorAll(":scope > webwriter-choice-item")].indexOf(this) + 1;
+		const option = this.msg(str`Option ${position}`);
 		const multiple = parent.mode === "multiple";
 		const key = this.editing && state.selected;
 
@@ -326,8 +329,9 @@ export class WebwriterChoiceItem extends QuizElement {
 				</div>
 
 				<div class="content" id="content">
+					<span class="visually-hidden">${option}</span>
 					<div class="content-row">
-						<slot style="--ww-placeholder: '${"Option"}'" @slotchange=${() => this.requestUpdate()}></slot>
+						<slot style="--ww-placeholder: '${option}'" @slotchange=${() => this.requestUpdate()}></slot>
 						${tag === nothing ? nothing : html`<span class=${key ? "visually-hidden" : "tag"}>${tag}</span>`}
 					</div>
 					${state.showFeedback

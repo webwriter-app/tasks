@@ -1,4 +1,3 @@
-import type { MsgFn } from "@lit/localize";
 import { GapGridTask } from "../components/gap-grid-task";
 import { transaction } from "@webwriter/widget/transaction";
 import InputCursorIcon from "@tabler/icons/outline/cursor-text.svg";
@@ -11,7 +10,7 @@ import { registerQuizType } from "../model/quiz-api";
 import { randomizeArray } from "../model/randomize-array";
 import { matchText, scoreAllOrNothing, scoreProportion } from "../model/scoring";
 import { messageFor } from "../components/localization";
-import { WebwriterTask, textToleranceOptions } from "../components/webwriter-task";
+import { textToleranceOptions } from "../components/webwriter-task";
 import { gapChoices, gapChoicesAttribute, shuffledGapChoices } from "../components/gap-choices";
 import { selfAssessmentOption } from "../components/rubric-popover";
 
@@ -124,48 +123,40 @@ export class WebwriterGap extends GapGridTask {
 		}
 	}
 
-	static actions = {
-		...WebwriterTask.actions,
-		insertGapAtSelection: { label: (widget: { msg: MsgFn }) => widget.msg("Insert gap at selection") },
-	};
-
-	static options = {
-		...WebwriterTask.options,
-		gradingMethod: {
-			type: "select",
-			label: (widget: { msg: MsgFn }) => widget.msg("Grading Method"),
-			options: [
-				{
-					value: "pass-fail",
-					label: (widget: { msg: MsgFn }) => widget.msg("All or nothing"),
-					description: (widget: { msg: MsgFn }) => widget.msg("Full credit only if every gap is filled correctly."),
-				},
-				{
-					value: "partial",
-					label: (widget: { msg: MsgFn }) => widget.msg("Per gap"),
-					description: (widget: { msg: MsgFn }) => widget.msg("Proportional credit for each correctly filled gap."),
-				},
-				selfAssessmentOption,
-				{
-					value: "ungraded",
-					label: (widget: { msg: MsgFn }) => widget.msg("Ungraded"),
-					description: (widget: { msg: MsgFn }) => widget.msg("Responses are recorded without scoring."),
-				},
-			],
-		},
-		...textToleranceOptions,
-	};
+	get #optionDefinitions() {
+		return {
+			...super.options,
+			gradingMethod: {
+				type: "select" as const,
+				label: this.msg("Grading Method"),
+				options: [
+					{
+						value: "pass-fail",
+						label: this.msg("All or nothing"),
+						description: this.msg("Full credit only if every gap is filled correctly."),
+					},
+					{
+						value: "partial",
+						label: this.msg("Per gap"),
+						description: this.msg("Proportional credit for each correctly filled gap."),
+					},
+					selfAssessmentOption(this.msg),
+					{
+						value: "ungraded",
+						label: this.msg("Ungraded"),
+						description: this.msg("Responses are recorded without scoring."),
+					},
+				],
+			},
+			...textToleranceOptions(this.msg),
+			insertGapAtSelection: { type: "button" as const, label: this.msg("Insert gap at selection") },
+		};
+	}
 
 	static gradingOptions = ["points", "gradingMethod"];
 
 	get options() {
-		return this.grid ? this.gridOptions() : this.declarationsWithout("options", []);
-	}
-
-	get actions() {
-		return this.grid
-			? this.declarationsWithout("actions", [], GapGridTask.gridActions)
-			: this.declarationsWithout("actions", []);
+		return this.grid ? this.gridOptions() : this.visibleOptions(this.#optionDefinitions);
 	}
 
 	protected get canAddOption() {

@@ -1,6 +1,4 @@
-import type { Declared, OptionDeclaration } from "@webwriter/lit";
 import type { PropertyValues } from "lit";
-import type { MsgFn } from "@lit/localize";
 import SlIconButton from "@shoelace-style/shoelace/dist/components/icon-button/icon-button.component.js";
 import SlInput from "@shoelace-style/shoelace/dist/components/input/input.component.js";
 import SlIcon from "@shoelace-style/shoelace/dist/components/icon/icon.component.js";
@@ -38,6 +36,7 @@ export class WebwriterGapItem extends QuizElement {
 			--inner-height: calc(var(--inner-line-height) * 1em);
 			--empty-gap-width: 8em;
 			display: inline-block !important;
+			max-inline-size: calc(100% - 4px);
 			margin-inline: 2px;
 			outline: none !important;
 			vertical-align: baseline;
@@ -127,6 +126,8 @@ export class WebwriterGapItem extends QuizElement {
 		 */
 		.edit {
 			position: relative;
+			min-block-size: 26px;
+			max-inline-size: 100%;
 			padding: 0;
 			color: var(--sl-color-success-700);
 		}
@@ -166,13 +167,7 @@ export class WebwriterGapItem extends QuizElement {
 		}
 
 		.remove-gap {
-			position: absolute;
-			inset-block-start: 0;
-			inset-inline-end: 0;
-			translate: 40% -40%;
-			z-index: 1;
-			border-radius: var(--sl-border-radius-circle);
-			background: var(--sl-color-neutral-0);
+			flex: none;
 			font-size: var(--sl-font-size-x-small);
 			opacity: 0;
 			pointer-events: none;
@@ -181,6 +176,10 @@ export class WebwriterGapItem extends QuizElement {
 		}
 
 		.remove-gap::part(base) {
+			box-sizing: border-box;
+			min-inline-size: 24px;
+			min-block-size: 24px;
+			justify-content: center;
 			padding: var(--sl-spacing-3x-small);
 		}
 
@@ -220,6 +219,14 @@ export class WebwriterGapItem extends QuizElement {
 		/* A gap is about as wide as its answer, so the sentence still reads as one. */
 		sl-input {
 			max-inline-size: 100%;
+
+			&::part(form-control-label) {
+				position: absolute;
+				inline-size: 1px;
+				block-size: 1px;
+				overflow: hidden;
+				clip-path: inset(50%);
+			}
 
 			&::part(form-control),
 			&::part(form-control-input),
@@ -275,13 +282,15 @@ export class WebwriterGapItem extends QuizElement {
 		"gap-choices-editor": GapChoicesEditor,
 	};
 
-	static options: Record<string, Declared<OptionDeclaration>> = {
-		placeholder: { type: "string", label: (widget: { msg: MsgFn }) => widget.msg("Placeholder") },
-	};
+	get #optionDefinitions() {
+		return {
+			placeholder: { type: "text" as const, label: this.msg("Placeholder") },
+		};
+	}
 
 	/** @internal Authors can set a placeholder for a typed answer. */
 	get options() {
-		return this.declarationsWithout("options", this.mode === "input" ? [] : ["placeholder"]);
+		return this.visibleOptions(this.#optionDefinitions, this.mode === "input" ? [] : ["placeholder"]);
 	}
 
 	/**
@@ -477,7 +486,7 @@ export class WebwriterGapItem extends QuizElement {
 		return html`<div
 			class="container-base edit ${drag ? "container-placeholder filled" : "container-input"}"
 			data-ww-capture-selection="false"
-			style=${drag ? "" : `inline-size: calc(${this.inputLength}ch + 3em)`}
+			style=${drag ? "" : `inline-size: calc(${this.inputLength}ch + 3em + 24px)`}
 		>
 			<input
 				type="text"
@@ -516,7 +525,7 @@ export class WebwriterGapItem extends QuizElement {
 	}
 
 	private renderInput() {
-		return html`<sl-input style=${`inline-size: calc(${this.inputLength}ch + 3em)`} placeholder=${this.placeholder} .value=${this.inputAnswer} ?disabled=${this.graded}
+		return html`<sl-input label=${this.msg("Gap")} style=${`inline-size: calc(${this.inputLength}ch + 3em)`} placeholder=${this.placeholder} .value=${this.inputAnswer} ?disabled=${this.graded}
 			@sl-input=${(event: Event) => {
 				this.inputAnswer = (event.target as SlInput).value;
 			}}

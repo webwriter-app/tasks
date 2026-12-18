@@ -58,7 +58,7 @@ export class WebwriterCategorizeItem extends WebwriterGridItem {
 	#activity = new CardActivity(this);
 
 	/** @internal The editor and CardActivity set selection states here. */
-	get selectionStates() {
+	get editorStates() {
 		return this.#activity.states;
 	}
 

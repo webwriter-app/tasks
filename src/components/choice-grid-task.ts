@@ -1,4 +1,3 @@
-import type { MsgFn } from "@lit/localize";
 import { str } from "@lit/localize";
 import CheckIcon from "@tabler/icons/outline/check.svg";
 import XIcon from "@tabler/icons/outline/x.svg";
@@ -147,45 +146,43 @@ export abstract class ChoiceGridTask extends GridTask {
 		}
 	`];
 
-	static gridActions = {
-		...WebwriterTask.actions,
-		addRow: { label: (widget: { msg: MsgFn }) => widget.msg("Add Row") },
-		addColumn: { label: (widget: { msg: MsgFn }) => widget.msg("Add Column") },
-	};
-
-	static gridOptions = {
-		...WebwriterTask.options,
-		gradingMethod: {
-			type: "select",
-			label: (widget: { msg: MsgFn }) => widget.msg("Grading Method"),
-			options: [
-				{
-					value: "pass-fail",
-					label: (widget: { msg: MsgFn }) => widget.msg("All or nothing"),
-					description: (widget: { msg: MsgFn }) => widget.msg("Full credit only if every row is completely correct."),
-				},
-				{
-					value: "partial",
-					label: (widget: { msg: MsgFn }) => widget.msg("Per row"),
-					description: (widget: { msg: MsgFn }) => widget.msg("Proportional credit for each fully correct row."),
-				},
-				{
-					value: "partial-cell",
-					label: (widget: { msg: MsgFn }) => widget.msg("Per cell"),
-					description: (widget: { msg: MsgFn }) => widget.msg("Penalized partial credit within multi-select rows."),
-				},
-				selfAssessmentOption,
-				{
-					value: "ungraded",
-					label: (widget: { msg: MsgFn }) => widget.msg("Ungraded"),
-					description: (widget: { msg: MsgFn }) => widget.msg("Responses are recorded without scoring (survey or rating)."),
-				},
-			],
-		},
-	};
+	get #gridOptions() {
+		return {
+			...super.options,
+			gradingMethod: {
+				type: "select" as const,
+				label: this.msg("Grading Method"),
+				options: [
+					{
+						value: "pass-fail",
+						label: this.msg("All or nothing"),
+						description: this.msg("Full credit only if every row is completely correct."),
+					},
+					{
+						value: "partial",
+						label: this.msg("Per row"),
+						description: this.msg("Proportional credit for each fully correct row."),
+					},
+					{
+						value: "partial-cell",
+						label: this.msg("Per cell"),
+						description: this.msg("Penalized partial credit within multi-select rows."),
+					},
+					selfAssessmentOption(this.msg),
+					{
+						value: "ungraded",
+						label: this.msg("Ungraded"),
+						description: this.msg("Responses are recorded without scoring (survey or rating)."),
+					},
+				],
+			},
+			addRow: { type: "button" as const, label: this.msg("Add Row") },
+			addColumn: { type: "button" as const, label: this.msg("Add Column") },
+		};
+	}
 
 	protected gridOptions() {
-		const base = this.declarationsWithout("options", [], ChoiceGridTask.gridOptions) as Record<string, any>;
+		const base = this.visibleOptions(this.#gridOptions) as Record<string, any>;
 		if (this.mode === "single" && base.gradingMethod?.options) {
 			base.gradingMethod = {
 				...base.gradingMethod,
@@ -215,14 +212,25 @@ export abstract class ChoiceGridTask extends GridTask {
 
 	#temporaryIds = new WeakMap<HTMLElement, string>();
 	#observedGrid = new Set<HTMLElement>();
+	// Graded and ungraded author grids can have no enabled controls. Give their
+	// scroll area a keyboard stop only while content extends beyond its edge.
+	private syncGridScroll() {
+		const area = this.shadowRoot?.querySelector<HTMLElement>(".grid-wrap");
+		if (!area) return;
+		if (area.scrollWidth > area.clientWidth && !area.querySelector("input:enabled")) area.tabIndex = 0;
+		else area.removeAttribute("tabindex");
+	}
+
 	#tableSize = new ResizeObserver(entries => {
 		for (const { target, borderBoxSize } of entries) {
+			if (!this.editing || target.classList.contains("grid-wrap")) continue;
 			const { inlineSize, blockSize } = borderBoxSize[0];
 			const box = target as HTMLElement;
 			const prefix = box.localName === "table" ? "--choice-grid" : "--choice-header";
 			box.style.setProperty(`${prefix}-inline-size`, `${inlineSize}px`);
 			box.style.setProperty(`${prefix}-block-size`, `${blockSize}px`);
 		}
+		this.syncGridScroll();
 	});
 	#listeningToLabels = false;
 
@@ -268,7 +276,7 @@ export abstract class ChoiceGridTask extends GridTask {
 		if (!this.editing || !selection?.isCollapsed) return;
 		const { anchorNode, anchorOffset } = selection;
 		if (anchorNode instanceof ChoiceGridHeader && anchorNode.parentElement === this
-			&& !anchorNode.selectionStates.has("ww-element-selected")) {
+			&& !anchorNode.editorStates.has("ww-element-selected")) {
 			this.moveToLabel(anchorNode, anchorOffset > 0);
 		} else if (anchorNode === this) {
 			// Native editor gaps are element offsets in the light DOM. Keep exterior task gaps available.
@@ -276,7 +284,7 @@ export abstract class ChoiceGridTask extends GridTask {
 			const next = nodes.slice(anchorOffset).find(node => node instanceof Element);
 			const previous = nodes.slice(0, anchorOffset).findLast(node => node instanceof Element);
 			if (next instanceof ChoiceGridHeader && previous instanceof ChoiceGridHeader
-				&& !next.selectionStates.has("ww-element-selected") && !previous.selectionStates.has("ww-element-selected")) {
+				&& !next.editorStates.has("ww-element-selected") && !previous.editorStates.has("ww-element-selected")) {
 				this.moveToLabel(next);
 			}
 		}
@@ -305,7 +313,7 @@ export abstract class ChoiceGridTask extends GridTask {
 		if (origin instanceof Element && origin.closest("button, input, textarea, select, [contenteditable=false]")) return;
 		const selection = this.ownerDocument.getSelection();
 		const headers = this.editableHeaders;
-		const whole = headers.find(header => header.selectionStates.has("ww-element-selected"));
+		const whole = headers.find(header => header.editorStates.has("ww-element-selected"));
 		const current = whole ?? headers.find(header => header.contains(selection?.anchorNode ?? null));
 		if (!current || (origin instanceof Node && origin.getRootNode() instanceof ShadowRoot && !current.shadowRoot?.contains(origin))) return;
 		if (!whole && hasNonTextContent(current)) return;
@@ -489,8 +497,14 @@ export abstract class ChoiceGridTask extends GridTask {
 		super.updated(changed);
 		if (changed.has("ungraded")) this.refreshDrawer();
 		if (this.grid) assignGridSlots(this, new Map(choiceGridItems(this).map(item => [this.gridHeaderId(item), item])));
-		const table = this.editing ? this.shadowRoot?.querySelector<HTMLTableElement>("table.grid") ?? null : null;
-		const boxes = new Set<HTMLElement>(table ? [table, ...table.querySelectorAll<HTMLTableCellElement>("th:has(> slot)")] : []);
+		const table = this.shadowRoot?.querySelector<HTMLTableElement>("table.grid");
+		const boxes = new Set<HTMLElement>();
+		if (table) {
+			boxes.add(table);
+			if (table.parentElement) boxes.add(table.parentElement);
+			if (this.editing) table.querySelectorAll<HTMLTableCellElement>("th:has(> slot)").forEach(box => boxes.add(box));
+		}
+		this.syncGridScroll();
 		for (const box of this.#observedGrid) {
 			if (!boxes.has(box)) this.#tableSize.unobserve(box);
 		}
@@ -498,7 +512,7 @@ export abstract class ChoiceGridTask extends GridTask {
 			if (!this.#observedGrid.has(box)) this.#tableSize.observe(box, { box: "border-box" });
 		}
 		this.#observedGrid = boxes;
-		this.listenForLabelEditing(Boolean(table));
+		this.listenForLabelEditing(this.editing && Boolean(table));
 	}
 
 	disconnectedCallback() {
@@ -547,26 +561,26 @@ export abstract class ChoiceGridTask extends GridTask {
 					<span class="grid-action-full">${addColumn}</span><span class="grid-action-short" aria-hidden="true">${this.msg("Column")}</span>
 				</button>
 			`)}
-			<div class="grid-wrap">
+			<div class="grid-wrap" role="group" aria-label=${helper || nothing}>
 				<table class=${hasWidths ? "grid sized-columns" : "grid"} role="grid" style=${styleMap({ minInlineSize: minimumWidth })}>
 					${hasWidths ? html`<colgroup><col>${widths.map(width => html`<col style=${styleMap({ inlineSize: width })}>`)}</colgroup>` : nothing}
 					<thead>
 						<tr>
 							<th class="corner" scope="col"></th>
-							${columns.map(colId => html`<th class="col-header" scope="col">
+							${columns.map((colId, col) => html`<th class="col-header" scope="col" id="choice-col-${col}">
 								<slot data-child-id=${colId}></slot>
 							</th>`)}
 						</tr>
 					</thead>
 					<tbody>
-						${rows.map(rowId => {
+						${rows.map((rowId, row) => {
 							const expected = this.ungraded ? [] : this.expectedForRow(rowId);
 							const active = editing ? expected : (this.selections[rowId] ?? []);
 							return html`<tr style=${styleMap({ blockSize: this.savedTrackSize(items.get(rowId), "block") })}>
-								<th class="row-header" scope="row">
+								<th class="row-header" scope="row" id="choice-row-${row}">
 									<slot data-child-id=${rowId}></slot>
 								</th>
-								${columns.map(colId => {
+								${columns.map((colId, col) => {
 									const isChecked = active.includes(colId);
 									const isExpected = expected.includes(colId);
 									const showFb = !editing && !this.ungraded && this.gridShowFeedback;
@@ -585,6 +599,7 @@ export abstract class ChoiceGridTask extends GridTask {
 										<label class=${unavailable ? "cell-label solution-unavailable" : "cell-label"} title=${unavailable ?? nothing}>
 											<input
 												type=${inputType}
+												aria-labelledby="choice-row-${row} choice-col-${col}"
 												name=${this.mode === "single" ? `row-${rowId}` : nothing}
 												.checked=${live(isChecked)}
 												?disabled=${locked}

@@ -13,7 +13,7 @@ import { assert, done, editMode, mount, transactions, unmount, type Any } from "
 
 mocha.setup(getMochaConfig());
 
-// A change in several steps is one transaction: one ww-transactionstart / ww-transactionend pair.
+// One ww-transaction covers the whole change until its signal aborts.
 describe("undo steps", function () {
 	afterEach(unmount);
 

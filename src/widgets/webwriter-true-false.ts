@@ -1,4 +1,3 @@
-import type { MsgFn } from "@lit/localize";
 import { css, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { classMap } from "lit/directives/class-map.js";
@@ -125,26 +124,28 @@ export class WebwriterTrueFalse extends WebwriterTask {
 		}
 	`];
 
-	static options = {
-		...WebwriterTask.options,
-		gradingMethod: {
-			type: "select",
-			label: (widget: { msg: MsgFn }) => widget.msg("Grading Method"),
-			options: [
-				{
-					value: "pass-fail",
-					label: (widget: { msg: MsgFn }) => widget.msg("Exact match"),
-					description: (widget: { msg: MsgFn }) => widget.msg("Full credit for selecting the correct option."),
-				},
-				selfAssessmentOption,
-				{
-					value: "ungraded",
-					label: (widget: { msg: MsgFn }) => widget.msg("Ungraded"),
-					description: (widget: { msg: MsgFn }) => widget.msg("Responses are recorded without scoring."),
-				},
-			],
-		},
-	};
+	get options() {
+		return this.visibleOptions({
+			...super.options,
+			gradingMethod: {
+				type: "select",
+				label: this.msg("Grading Method"),
+				options: [
+					{
+						value: "pass-fail",
+						label: this.msg("Exact match"),
+						description: this.msg("Full credit for selecting the correct option."),
+					},
+					selfAssessmentOption(this.msg),
+					{
+						value: "ungraded",
+						label: this.msg("Ungraded"),
+						description: this.msg("Responses are recorded without scoring."),
+					},
+				],
+			},
+		});
+	}
 
 	static gradingOptions = ["points", "gradingMethod"];
 
@@ -233,7 +234,7 @@ export class WebwriterTrueFalse extends WebwriterTask {
 		const helper = this.editing
 			? this.isUngraded ? this.msg("Enter the statement.") : this.msg("Select the correct answer.")
 			: this.msg("Choose True or False.");
-		return html`${this.HelperRow(helper)}<div class="choices" role="radiogroup">
+		return html`${this.HelperRow(helper)}<div class="choices" role="radiogroup" aria-invalid=${this.missingAnswer ? "true" : nothing} aria-describedby=${this.missingAnswer ? "answer-warning" : nothing}>
 			${this.Choice("true", this.msg("True"), CheckIcon)}
 			${this.Choice("false", this.msg("False"), XIcon)}
 		</div>`;

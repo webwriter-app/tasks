@@ -27,7 +27,7 @@ const emptyQuiz = async (): Promise<Any> => {
 	return quiz;
 };
 
-const importInto = async (quiz: Any, text: string) => (await quiz.importGift(new File([text], "quiz.gift")))();
+const importInto = async (quiz: Any, text: string) => (await quiz.importGift([new File([text], "quiz.gift")]))();
 const kinds = (quiz: Any) => (quiz.tasks as Element[]).map(task => task.localName.replace("webwriter-", ""));
 
 describe("GIFT model", function () {
@@ -63,7 +63,7 @@ describe("GIFT import and export of <webwriter-quiz-results>", function () {
 
 	it("imports the fixture as questions before the card, and the apply function is what changes the document", async function () {
 		const quiz = await emptyQuiz();
-		const apply = await quiz.importGift(new File([sampleGift], "quiz.gift"));
+		const apply = await quiz.importGift([new File([sampleGift], "quiz.gift")]);
 		assert.equal(quiz.tasks.length, 0, "nothing changes before the apply function runs");
 		apply();
 		assert.deepEqual(kinds(quiz), ["choice", "choice", "true-false", "text", "numeric", "text", "pairing", "gap"]);
@@ -92,7 +92,7 @@ describe("GIFT import and export of <webwriter-quiz-results>", function () {
 		await done(task);
 		(quiz.shadowRoot.querySelector("sl-button[variant=primary]") as HTMLElement).click();
 		await until(() => quiz.shadowRoot.querySelector(".total-result"), "the result");
-		assert.equal(quiz.signals.score.get(), 1);
+		assert.equal(quiz.signals.score.signal.get(), 1);
 	});
 
 	it("an invalid file throws a message and leaves the quiz as it is", async function () {
@@ -101,7 +101,7 @@ describe("GIFT import and export of <webwriter-quiz-results>", function () {
 		for (const text of ["Q {=a ~b", "nothing to import"]) {
 			let message = "";
 			try {
-				await quiz.importGift(new File([text], "bad.gift"));
+				await quiz.importGift([new File([text], "bad.gift")]);
 			} catch (error) {
 				message = (error as Error).message;
 			}
@@ -122,6 +122,20 @@ describe("GIFT import and export of <webwriter-quiz-results>", function () {
 		assert.include(text, "How many legs does a spider have? {#8}");
 		assert.include(text, "The {=cat} sat on the {=mat}.");
 		assert.include(text, "// Skipped: webwriter-order");
+	});
+
+	it("keeps a quiz importable when grids or unfinished choices are mixed with supported questions", async function () {
+		const quiz = await emptyQuiz();
+		await importInto(quiz, sampleGift);
+		const expected = parseGift(await quiz.exportGift().text());
+		for (const markup of [
+			'<webwriter-choice grid mode="single"><p slot="prompt">Choose per row</p></webwriter-choice>',
+			'<webwriter-choice grid mode="multiple"><p slot="prompt">Survey</p></webwriter-choice>',
+			'<webwriter-choice><p slot="prompt">Unfinished</p></webwriter-choice>',
+		]) quiz.before(mount(markup).firstElementChild!);
+		const text = await quiz.exportGift().text();
+		assert.include(text, "// Skipped: webwriter-choice[grid]");
+		assert.deepEqual(parseGift(text), expected);
 	});
 
 	it("round trip: export then import gives the same quiz", async function () {
@@ -185,10 +199,11 @@ describe("quiz signals", function () {
 		const task = root.querySelector("webwriter-true-false") as Any;
 		await done(quiz);
 		await done(task);
-		const { score, complete } = quiz.signals;
+		const score = quiz.signals.score.signal;
+		const complete = quiz.signals.complete.signal;
 		assert.equal(score.get(), 0);
 		assert.isFalse(complete.get());
-		assert.strictEqual(quiz.signals.score, score, "the signal instances are stable");
+		assert.strictEqual(quiz.signals.score.signal, score, "the signal instances are stable");
 
 		(quiz.shadowRoot.querySelector("sl-button[variant=primary]") as HTMLElement).click();
 		await done(quiz);

@@ -6,11 +6,11 @@ import { css, html, nothing, type ReactiveControllerHost } from "lit";
 import { createRef, ref } from "lit/directives/ref.js";
 import { TopLayerPopup } from "./top-layer";
 
-export const selfAssessmentOption = {
+export const selfAssessmentOption = (msg: MsgFn) => ({
 	value: "self-assess",
-	label: (widget: { msg: MsgFn }) => widget.msg("Self-assessment"),
-	description: (widget: { msg: MsgFn }) => widget.msg("Score is based on self-check rubric items checked after submitting."),
-} as const;
+	label: msg("Self-assessment"),
+	description: msg("Score is based on self-check rubric items checked after submitting."),
+} as const);
 
 export const rubricStyles = css`
 	.rubric-control {

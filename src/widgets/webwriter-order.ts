@@ -1,4 +1,3 @@
-import type { MsgFn } from "@lit/localize";
 import { Drag, type DragCommitDetail } from "@webwriter/lit/drag";
 import { transaction } from "@webwriter/widget/transaction";
 import ArrowDownUpIcon from "@tabler/icons/outline/arrows-sort.svg";
@@ -87,67 +86,65 @@ export class WebwriterOrder extends WebwriterTask {
 		...WebwriterTask.scopedElements,
 	};
 
-	static actions = {
-		...WebwriterTask.actions,
-		addOption: { label: (widget: { msg: MsgFn }) => widget.msg("Add item") },
-	};
+	static conversions = { ol: { to: "toList" } };
 
-	static convertTo = { ol: "toList" };
-
-	static options = {
-		...WebwriterTask.options,
-		"direction": {
-			type: "select",
-			label: (widget: { msg: MsgFn }) => widget.msg("Direction"),
-			options: [
-				{ value: "ascending", label: (widget: { msg: MsgFn }) => widget.msg("Ascending") },
-				{ value: "descending", label: (widget: { msg: MsgFn }) => widget.msg("Descending") },
-			],
-			description: (widget: { msg: MsgFn }) => widget.msg("The order direction to use."),
-		},
-		numberingStyle: {
-			type: "select",
-			label: (widget: { msg: MsgFn }) => widget.msg("Numbering"),
-			options: [
-				{ value: "none", label: (widget: { msg: MsgFn }) => widget.msg("None") },
-				{ value: "numeric", label: (widget: { msg: MsgFn }) => widget.msg("Numeric") },
-				{ value: "alphabetic", label: (widget: { msg: MsgFn }) => widget.msg("Alphabetic") },
-				{ value: "roman", label: (widget: { msg: MsgFn }) => widget.msg("Roman") },
-			],
-			description: (widget: { msg: MsgFn }) => widget.msg("The numbering style to use."),
-		},
-		gradingMethod: {
-			type: "select",
-			label: (widget: { msg: MsgFn }) => widget.msg("Grading"),
-			options: [
-				{
-					value: "pass-fail",
-					label: (widget: { msg: MsgFn }) => widget.msg("Exact order only"),
-					description: (widget: { msg: MsgFn }) => widget.msg("Full credit only if every item is in its exact position."),
-				},
-				{
-					value: "partial-position",
-					label: (widget: { msg: MsgFn }) => widget.msg("Correct positions"),
-					description: (widget: { msg: MsgFn }) => widget.msg("Credit for each item placed in its exact slot."),
-				},
-				{
-					value: "partial-relative",
-					label: (widget: { msg: MsgFn }) => widget.msg("Relative order"),
-					description: (widget: { msg: MsgFn }) => widget.msg("Credit for each pair of items ordered correctly relative to each other."),
-				},
-				selfAssessmentOption,
-				{
-					value: "ungraded",
-					label: (widget: { msg: MsgFn }) => widget.msg("Ungraded"),
-					description: (widget: { msg: MsgFn }) => widget.msg("Responses are recorded without scoring."),
-				},
-			],
-		},
-		acceptReverse: {
-			type: "boolean",
-			label: (widget: { msg: MsgFn }) => widget.msg("Accept reverse order"),
-		},
-	};
+	get options() {
+		return this.visibleOptions({
+			...super.options,
+			"direction": {
+				type: "select",
+				label: this.msg("Direction"),
+				options: [
+					{ value: "ascending", label: this.msg("Ascending") },
+					{ value: "descending", label: this.msg("Descending") },
+				],
+				description: this.msg("The order direction to use."),
+			},
+			numberingStyle: {
+				type: "select",
+				label: this.msg("Numbering"),
+				options: [
+					{ value: "none", label: this.msg("None") },
+					{ value: "numeric", label: this.msg("Numeric") },
+					{ value: "alphabetic", label: this.msg("Alphabetic") },
+					{ value: "roman", label: this.msg("Roman") },
+				],
+				description: this.msg("The numbering style to use."),
+			},
+			gradingMethod: {
+				type: "select",
+				label: this.msg("Grading"),
+				options: [
+					{
+						value: "pass-fail",
+						label: this.msg("Exact order only"),
+						description: this.msg("Full credit only if every item is in its exact position."),
+					},
+					{
+						value: "partial-position",
+						label: this.msg("Correct positions"),
+						description: this.msg("Credit for each item placed in its exact slot."),
+					},
+					{
+						value: "partial-relative",
+						label: this.msg("Relative order"),
+						description: this.msg("Credit for each pair of items ordered correctly relative to each other."),
+					},
+					selfAssessmentOption(this.msg),
+					{
+						value: "ungraded",
+						label: this.msg("Ungraded"),
+						description: this.msg("Responses are recorded without scoring."),
+					},
+				],
+			},
+			acceptReverse: {
+				type: "checkbox",
+				label: this.msg("Accept reverse order"),
+			},
+			addOption: { type: "button", label: this.msg("Add item") },
+		});
+	}
 
 	static gradingOptions = ["points", "gradingMethod"];
 

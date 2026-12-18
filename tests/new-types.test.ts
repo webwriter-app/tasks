@@ -49,6 +49,19 @@ function browserRecognition(standard: unknown, prefixed?: unknown) {
 describe("new quiz types and variants", function () {
 	afterEach(unmount);
 
+	it("makes a narrow row of translated controls keyboard-scrollable only while needed", async function () {
+		const host = mount('<div style="width: 240px"><webwriter-categorize lang="de"></webwriter-categorize></div>');
+		const task = host.querySelector("webwriter-categorize") as Any;
+		editMode(task);
+		await done(task);
+		const controls = task.shadowRoot.querySelector(".task-helper-switches") as HTMLElement;
+		await until(() => controls.scrollWidth > controls.clientWidth && controls.tabIndex === 0, "controls can scroll");
+		controls.focus();
+		assert.strictEqual(task.shadowRoot.activeElement, controls);
+		(task.parentElement as HTMLElement).style.width = "800px";
+		await until(() => controls.scrollWidth <= controls.clientWidth && !controls.hasAttribute("tabindex"), "controls fit again");
+	});
+
 	it("keeps task hint text and author controls on one line", async function () {
 		const column = mount('<div style="inline-size: 300px"></div>').firstElementChild as HTMLElement;
 		const types = [
@@ -100,7 +113,7 @@ describe("new quiz types and variants", function () {
 			await done(task);
 
 			assert.equal(task.options.layout, undefined, "layout option hidden in true-false mode");
-			assert.equal(task.actions.addOption, undefined, "Add Option hidden in true-false mode");
+			assert.equal(task.options.addOption, undefined, "Add Option hidden in true-false mode");
 
 			const radios = task.shadowRoot.querySelectorAll('.tf-choices input[type="radio"]');
 			assert.equal(radios.length, 2);
@@ -135,6 +148,11 @@ describe("new quiz types and variants", function () {
 			await done(task);
 			const [choiceGap, typedGap] = task.querySelectorAll("webwriter-gap-item");
 			const editor = choiceGap.shadowRoot!.querySelector("gap-choices-editor")!;
+			const menuBox = editor.shadowRoot!.querySelector(".trigger")!.getBoundingClientRect();
+			const removeBox = choiceGap.shadowRoot!.querySelector(".remove-gap")!.shadowRoot!.querySelector("button")!.getBoundingClientRect();
+			assert.isAtLeast(removeBox.width, 24);
+			assert.isAtLeast(removeBox.height, 24);
+			assert.isAtMost(menuBox.right, removeBox.left, "the gap menu and remove button do not overlap");
 			const root = editor.shadowRoot!;
 			root.querySelector<HTMLButtonElement>(".trigger")!.click();
 			assert.exists(root.querySelector("#gap-choices:popover-open"));
@@ -228,6 +246,18 @@ describe("new quiz types and variants", function () {
 	});
 
 	describe("<webwriter-text> Essay / Self-Check", function () {
+		it("focuses the answer field without scrolling past the prompt", async function () {
+			const container = mount('<webwriter-text><p slot="prompt">P</p></webwriter-text>');
+			container.style.cssText = "height: 100px; overflow: auto";
+			const text = container.querySelector("webwriter-text")!;
+			text.style.marginTop = "300px";
+			editMode(text);
+			await done(text);
+			text.focus({ preventScroll: true });
+			assert.equal(text.shadowRoot!.activeElement, text.shadowRoot!.querySelector(".answer-field"));
+			assert.equal(container.scrollTop, 0);
+		});
+
 		it("starts with one full-width line and keeps reader resizing local", async function () {
 			const text = mount(`<webwriter-text><p slot="prompt">P</p></webwriter-text>`).querySelector("webwriter-text")!;
 			await done(text);
@@ -249,6 +279,7 @@ describe("new quiz types and variants", function () {
 			editMode(text);
 			await done(text);
 			assert.equal(field.placeholder, "Solution");
+			assert.isAtLeast(handle()!.getBoundingClientRect().height, 24);
 			text.placeholder = "Enter a response";
 			await done(text);
 			assert.equal(field.placeholder, "Enter a response");
@@ -329,6 +360,14 @@ describe("new quiz types and variants", function () {
 			};
 			assert.equal(field.maxLength, 16);
 			assert.equal(field.minLength, 7);
+			assert.isFalse(field.hasAttribute("aria-invalid"), "no error before a learner submits");
+			(root.querySelector(".check") as HTMLElement).click();
+			await done(text);
+			assert.equal(field.getAttribute("aria-invalid"), "true");
+			assert.include(field.getAttribute("aria-describedby")!, root.querySelector(".unanswered")!.id);
+			await enter("two words");
+			assert.isFalse(field.hasAttribute("aria-invalid"));
+			assert.notInclude(field.getAttribute("aria-describedby")!, "answer-warning");
 			await enter("alphabet");
 			assert.isFalse(text.checkValidity(), "the minimum word count applies independently of character count");
 			(root.querySelector(".check") as HTMLElement).click();
@@ -726,11 +765,11 @@ Mentions distance">
 			const opacity = () => getComputedStyle(card).opacity;
 			assert.isFalse(control.checked);
 			assert.strictEqual(control.nextElementSibling, root.querySelector(".add-item"));
-			assert.equal(opacity(), "0.55");
+			assert.equal(opacity(), "0.88");
 			document.getSelection()!.collapse(item.querySelector("p")!.firstChild, 0);
 			await until(() => opacity() === "1", "a caret in the answer restores full opacity");
 			document.getSelection()!.removeAllRanges();
-			await until(() => opacity() === "0.55", "dimming returns when the caret leaves");
+			await until(() => opacity() === "0.88", "dimming returns when the caret leaves");
 
 			grip.click();
 			await done(task);
@@ -738,7 +777,7 @@ Mentions distance">
 			root.querySelector<HTMLElement>('.bucket[data-category-id="c2"]')!.click();
 			await done(task);
 			assert.deepEqual(task.solution, { c2: ["k2", "k1"] });
-			assert.equal(opacity(), "0.55");
+			assert.equal(opacity(), "0.88");
 		});
 
 		it("adds multiple memberships from Answers and removes one placement at a time", async function () {
@@ -1233,6 +1272,7 @@ Mentions distance">
 
 			// Clicking center of hotspot 1 opens popover without capturing pointer on ring.
 			const centerBtn = imgTask.shadowRoot.querySelector(".marker-center") as HTMLButtonElement;
+			assert.include(centerBtn.getAttribute("aria-label"), centerBtn.textContent!.trim());
 			const ring = imgTask.shadowRoot.querySelector(".marker-ring.editable") as HTMLElement;
 			const origCapture = ring.setPointerCapture;
 			let capturedOnClick = false;
@@ -1523,7 +1563,7 @@ Mentions distance">
 				const task = mount(`<webwriter-dictation lang="fr-FR" transcript="Original">
 					<p slot="prompt">Listen and write.</p>
 					<audio controls lang="fr-CA"><source src="${TEST_AUDIO}" type="audio/wav"></audio>
-					<audio controls lang="en-US" slot="slow" src="slow.wav"></audio>
+					<audio controls lang="en-US" slot="slow" src="${TEST_AUDIO}#t=0"></audio>
 				</webwriter-dictation>`).querySelector("webwriter-dictation")!;
 				editMode(task);
 				await done(task);
@@ -1643,7 +1683,7 @@ Mentions distance">
 			const restore = browserRecognition(undefined);
 			try {
 				const task = mount(`<webwriter-dictation transcript="Original"><p slot="prompt">Listen.</p>
-					<audio src="recording.wav"></audio></webwriter-dictation>`).querySelector("webwriter-dictation")!;
+					<audio src="${TEST_AUDIO}"></audio></webwriter-dictation>`).querySelector("webwriter-dictation")!;
 				editMode(task);
 				await done(task);
 				const root = task.shadowRoot!;
@@ -2090,7 +2130,7 @@ Mentions distance">
 			assert.equal(getComputedStyle(original).backgroundColor, "rgb(255, 255, 255)");
 			assert.equal(getComputedStyle(original).borderTopWidth, "1px");
 			assert.strictEqual(original.querySelector("slot")!.assignedElements()[0], option);
-			assert.equal(getComputedStyle(original).opacity, "0.55");
+			assert.equal(getComputedStyle(original).opacity, "0.88");
 			assert.isFalse(original.disabled);
 			assert.equal(original.dataset.wwDrag, "image-piece");
 			hover(zones[0]);
@@ -2102,7 +2142,7 @@ Mentions distance">
 			assert.equal(getComputedStyle(zones[0].querySelector(".zone-preview")!).outlineStyle, "solid");
 			hover(root.querySelector(".pool-label")!);
 			await done(task);
-			assert.equal(getComputedStyle(original).opacity, "0.55");
+			assert.equal(getComputedStyle(original).opacity, "0.88");
 			assert.equal(getComputedStyle(zones[0].querySelector(".zone-preview")!).outlineStyle, "none");
 
 			original.click();
@@ -2212,7 +2252,7 @@ Mentions distance">
 			const widths = root.querySelector<HTMLElement>("#sketch-size")!;
 			[...widths.querySelectorAll<HTMLButtonElement>("button")].at(-1)!.click();
 			await done(drawing);
-			assert.include(size.getAttribute("aria-label"), "10 px");
+			assert.isTrue(size.getAttribute("aria-label")!.startsWith("10 px"));
 			assert.isFalse(widths.matches(":popover-open"));
 			assert.equal(root.activeElement, size);
 			await setWidth(310);
@@ -2510,8 +2550,8 @@ Mentions distance">
 			</webwriter-order></div>`);
 			const order = root.querySelector("webwriter-order") as Any;
 			await done(order);
-			assert.notInclude(order.constructor.options.gradingMethod.options.map((option: Any) => option.value), "partial-sequence");
-			assert.notProperty(order.constructor.options.acceptReverse, "description");
+			assert.notInclude(order.options.gradingMethod.options.map((option: Any) => option.value), "partial-sequence");
+			assert.notProperty(order.options.acceptReverse, "description");
 			order.setAttribute("grading-method", "partial-sequence");
 			assert.equal(order.gradingMethod, "partial-relative");
 			// Reorder DOM children to b, c, a: 1 concordant pair (b < c) out of 3 total pairs -> 1/3

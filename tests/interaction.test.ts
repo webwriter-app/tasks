@@ -190,8 +190,8 @@ describe("keyboard, pointer and touch input", function () {
 			const mark = root.querySelector("webwriter-mark")!;
 			const helper = (task: HTMLElement) => task.shadowRoot!.querySelector(".task-helper > .helper")!.textContent!;
 			await done(mark);
-			const option = readWidgetOption(mark, "hideTargetCount", widgetDeclarations(mark, "options").hideTargetCount, "en");
-			assert.include(option, { attribute: "hide-target-count", label: "Hide total marks to find", type: "boolean", value: false });
+			const option = readWidgetOption(mark, "hideTargetCount", widgetDeclarations(mark).hideTargetCount, "en");
+			assert.include(option, { attribute: "hide-target-count", label: "Hide total marks to find", type: "checkbox", value: false });
 			assert.include(helper(mark), "2 to find");
 
 			mark.hideTargetCount = true;

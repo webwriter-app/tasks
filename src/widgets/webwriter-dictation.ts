@@ -1,4 +1,4 @@
-import { str, type MsgFn } from "@lit/localize";
+import { str } from "@lit/localize";
 import HeadphonesIcon from "../icons/dictation.svg";
 import { transaction } from "@webwriter/widget/transaction";
 import { css, html, nothing, type PropertyValues } from "lit";
@@ -117,22 +117,24 @@ export class WebwriterDictation extends WebwriterTask {
 		}
 	`];
 
-	static options = {
-		...WebwriterTask.options,
-		ignoreCase: textToleranceOptions.ignoreCase,
-		ignorePunctuation: { type: "boolean", label: (task: { msg: MsgFn }) => task.msg("Ignore punctuation") },
-		allowTypos: { type: "boolean", label: (task: { msg: MsgFn }) => task.msg("Give partial credit for minor typos") },
-		gradingMethod: {
-			type: "select",
-			label: (task: { msg: MsgFn }) => task.msg("Grading Method"),
-			options: [
-				{ value: "pass-fail", label: (task: { msg: MsgFn }) => task.msg("All or nothing") },
-				{ value: "partial", label: (task: { msg: MsgFn }) => task.msg("Partial credit") },
-				selfAssessmentOption,
-				{ value: "ungraded", label: (task: { msg: MsgFn }) => task.msg("Ungraded") },
-			],
-		},
-	};
+	get options() {
+		return this.visibleOptions({
+			...super.options,
+			ignoreCase: textToleranceOptions(this.msg).ignoreCase,
+			ignorePunctuation: { type: "checkbox", label: this.msg("Ignore punctuation") },
+			allowTypos: { type: "checkbox", label: this.msg("Give partial credit for minor typos") },
+			gradingMethod: {
+				type: "select",
+				label: this.msg("Grading Method"),
+				options: [
+					{ value: "pass-fail", label: this.msg("All or nothing") },
+					{ value: "partial", label: this.msg("Partial credit") },
+					selfAssessmentOption(this.msg),
+					{ value: "ungraded", label: this.msg("Ungraded") },
+				],
+			},
+		});
+	}
 	static gradingOptions = ["points", "gradingMethod"];
 
 	/** The exact words of the recording, as plain text. */
@@ -498,7 +500,7 @@ export class WebwriterDictation extends WebwriterTask {
 					${audio && hasSource(audio) ? this.Player(audio) : nothing}
 					${slow && hasSource(slow) ? this.Player(slow, true) : nothing}`}
 			</div>
-			<textarea class="dictation-entry" rows="2" aria-label=${label} aria-describedby="dictation-helper"
+			<textarea class="dictation-entry" rows="2" aria-label=${label} aria-describedby=${this.answerDescription("dictation-helper")} aria-invalid=${this.missingAnswer ? "true" : nothing}
 				placeholder=${editing ? label : nothing} .value=${live(editing ? this.transcript ?? "" : this.answer)}
 				autocapitalize="off" autocomplete="off" spellcheck="false" ?disabled=${!editing && this.graded}
 				?readonly=${Boolean(this.transcription)}

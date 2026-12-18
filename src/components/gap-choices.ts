@@ -52,7 +52,7 @@ export class GapChoicesEditor extends LitElement {
 			color: var(--sl-color-neutral-600);
 			cursor: pointer;
 		}
-		.trigger { inline-size: 1.5em; block-size: 100%; border-inline-start: 1px solid var(--sl-color-neutral-200); }
+		.trigger { inline-size: max(24px, 1.5em); min-block-size: 24px; block-size: 100%; border-inline-start: 1px solid var(--sl-color-neutral-200); }
 		.trigger:hover, .remove:hover { background: var(--sl-color-neutral-100); }
 		.trigger img, .remove img { inline-size: 1em; block-size: 1em; }
 		.choice-panel {

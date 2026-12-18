@@ -1,6 +1,6 @@
 <!-- webwriter:metadata:start -->
-# Tasks (`@webwriter/tasks@3.2.0`)
-[License: MIT](LICENSE) · Version 3.2.0 · `npm install @webwriter/tasks`
+# Tasks (`@webwriter/tasks@3.3.0`)
+[License: MIT](LICENSE) · Version 3.3.0 · `npm install @webwriter/tasks`
 
 Create interactive quizzes with multiple-choice, ordering, free-text, highlighting, and speech tasks.
 <!-- webwriter:metadata:end -->
@@ -22,6 +22,8 @@ Interactive tasks for worksheets, quizzes and self-tests. Each task element is a
 Every task has the same frame, in this order: an optional `<webwriter-quiz-hint slot="hint">`, then `<p slot="prompt">`, then the answer content, then an optional `<webwriter-quiz-feedback slot="feedback">`. The feedback appears after checking and is the same whatever the learner answered, so explain the answer instead of judging it: never "Correct!" or "Well done". Parts that an answer key refers to need unique `id`s; use readable ones such as `q3-a`. Write `solution`, `markers`, `categories`, `choices` and other JSON attributes as plain JSON, in single quotes (`solution='["s1","s2"]'`) or with `&quot;` as in the examples.
 
 Each task's `grading-method` describes its own scoring methods. Every task also takes `self-assess`, where learners tick the criteria of `rubric` after submitting, and `ungraded`, which gives no score.
+
+Task and results cards reveal author controls when WebWriter selects the card (`ww-element-selected`) or the caret enters its content (`selection-within`). Both flags live in the card's native `editorStates` set and stay out of saved HTML.
 
 ## Limits
 
@@ -92,9 +94,6 @@ statements). With `grading-method="ungraded"` and no `solution`, a grid is a sur
 **Signals:**
 - `score` (number): Share of the points reached, 0 to 1; 0 until submitted and when ungraded.
 - `complete` (boolean): Whether the task was submitted.
-
-**Properties:**
-- `signals`: The published signals that `static signals` declares.
 
 **Slots:**
 - default: The `<webwriter-choice-item>` options, or in a grid the columns and rows.
@@ -183,9 +182,6 @@ prompt, author two or more `<webwriter-order-item id="…">` children in their c
 - `score` (number): Share of the points reached, 0 to 1; 0 until submitted and when ungraded.
 - `complete` (boolean): Whether the task was submitted.
 
-**Properties:**
-- `signals`: The published signals that `static signals` declares.
-
 **Slots:**
 - default: The `<webwriter-order-item>` children.
 - `prompt`: Required: one `<p>` with the question or instruction.
@@ -241,9 +237,6 @@ words with it (not every browser supports it). For free speaking, use `grading-m
 - `score` (number): Share of the points reached, 0 to 1; 0 until submitted and when ungraded.
 - `complete` (boolean): Whether the task was submitted.
 
-**Properties:**
-- `signals`: The published signals that `static signals` declares.
-
 **Slots:**
 - `prompt`: Required: one `<p>` with the question or instruction.
 - `hint`: Optional `<webwriter-quiz-hint>` as the first child.
@@ -295,7 +288,6 @@ content; `rows` sets the field height.
 
 **Properties:**
 - `gradingMethod`: How answers are scored.
-- `signals`: The published signals that `static signals` declares.
 
 **Slots:**
 - `prompt`: Required: one `<p>` with the question or instruction.
@@ -312,7 +304,7 @@ content; `rows` sets the field height.
 - `result`: The correctness and points shown after submitting.
 - `feedback`: The author's feedback in a popover.
 
-**Methods:** `focus()`, `checkValidity()`, `reset()`, `checkAnswer(detailedFeedback)`, `showScore(score, submitted)`
+**Methods:** `focus(options)`, `checkValidity()`, `reset()`, `checkAnswer(detailedFeedback)`, `showScore(score, submitted)`
 
 **Editing config:** `isolating: true` · `uninsertable: true` · `split: line` · `content: webwriter-quiz-hint? p webwriter-quiz-feedback?` · `resize: inline` · `label: Text`
 
@@ -337,9 +329,6 @@ optionally a second, slower `<audio>`. Without a playable recording or a transcr
 **Signals:**
 - `score` (number): Share of the points reached, 0 to 1; 0 until submitted and when ungraded.
 - `complete` (boolean): Whether the task was submitted.
-
-**Properties:**
-- `signals`: The published signals that `static signals` declares.
 
 **Slots:**
 - `prompt`: Required: one `<p>` with the question or instruction.
@@ -378,9 +367,6 @@ put the text in one `<p>`; `solution` lists the correct words by position.
 **Signals:**
 - `score` (number): Share of the points reached, 0 to 1; 0 until submitted and when ungraded.
 - `complete` (boolean): Whether the task was submitted.
-
-**Properties:**
-- `signals`: The published signals that `static signals` declares.
 
 **Slots:**
 - default: The `<p>` with the text.
@@ -431,9 +417,6 @@ Grid (`grid` attribute): a table of `<webwriter-grid-item id="…">` children ar
 **Signals:**
 - `score` (number): Share of the points reached, 0 to 1; 0 until submitted and when ungraded.
 - `complete` (boolean): Whether the task was submitted.
-
-**Properties:**
-- `signals`: The published signals that `static signals` declares.
 
 **Slots:**
 - default: The text with the gaps, or in a grid the grid items.
@@ -500,9 +483,6 @@ need no marking. Learners see the right column shuffled.
 - `score` (number): Share of the points reached, 0 to 1; 0 until submitted and when ungraded.
 - `complete` (boolean): Whether the task was submitted.
 
-**Properties:**
-- `signals`: The published signals that `static signals` declares.
-
 **Slots:**
 - default: The two `<webwriter-pairing-column>` elements: left, then right.
 - `prompt`: Required: one `<p>` with the question or instruction.
@@ -565,9 +545,6 @@ not in `solution` are distractors.
 **Signals:**
 - `score` (number): Share of the points reached, 0 to 1; 0 until submitted and when ungraded.
 - `complete` (boolean): Whether the task was submitted.
-
-**Properties:**
-- `signals`: The published signals that `static signals` declares.
 
 **Slots:**
 - default: The group headings, then the answers.
@@ -632,9 +609,6 @@ or time (`datetime`). Put the correct number in `solution`, or the date or time 
 - `score` (number): Share of the points reached, 0 to 1; 0 until submitted and when ungraded.
 - `complete` (boolean): Whether the task was submitted.
 
-**Properties:**
-- `signals`: The published signals that `static signals` declares.
-
 **Slots:**
 - `prompt`: Required: one `<p>` with the question or instruction.
 - `hint`: Optional `<webwriter-quiz-hint>` as the first child.
@@ -673,9 +647,6 @@ same text are interchangeable. Hotspots and pins can be mixed.
 **Signals:**
 - `score` (number): Share of the points reached, 0 to 1; 0 until submitted and when ungraded.
 - `complete` (boolean): Whether the task was submitted.
-
-**Properties:**
-- `signals`: The published signals that `static signals` declares.
 
 **Slots:**
 - default: The `<picture>` (or `<img>`).
@@ -716,9 +687,6 @@ without a zone are distractors. If a zone has no `pieceId`, or two zones share o
 **Signals:**
 - `score` (number): Share of the points reached, 0 to 1; 0 until submitted and when ungraded.
 - `complete` (boolean): Whether the task was submitted.
-
-**Properties:**
-- `signals`: The published signals that `static signals` declares.
 
 **Slots:**
 - default: The `<picture>`, then the `<webwriter-image-placement-item>` pieces.
@@ -775,9 +743,6 @@ A sketching task: learners draw with pens, shapes and colours on a canvas, optio
 - `score` (number): Share of the points reached, 0 to 1; 0 until submitted and when ungraded.
 - `complete` (boolean): Whether the task was submitted.
 
-**Properties:**
-- `signals`: The published signals that `static signals` declares.
-
 **Slots:**
 - `background`: Optional `<picture>` that learners draw on, such as a map or diagram.
 - `prompt`: Required: one `<p>` with the question or instruction.
@@ -832,9 +797,6 @@ cards divide a document into several quizzes. In the editor, it imports and expo
 - `score` (number): Share of the quiz's points reached, 0 to 1; 0 until submitted.
 - `complete` (boolean): Whether the quiz was submitted.
 
-**Properties:**
-- `signals`: The published signals that `static signals` declares.
-
 **Slots:**
 - `feedback`: Optional `<webwriter-quiz-feedback>` on the whole quiz, shown after submitting.
 
@@ -845,7 +807,7 @@ cards divide a document into several quizzes. In the editor, it imports and expo
 - `result`: The total score with its progress bar, shown after submitting.
 - `feedback`: The feedback on the whole quiz, shown in a popover after submitting.
 
-**Editing config:** `content: webwriter-quiz-feedback?` · `resize: inline` · `importFormats: .gift` · `exportFormats: .gift` · `label: Task Results`
+**Editing config:** `content: webwriter-quiz-feedback?` · `resize: inline` · `label: Task Results`
 
 ## Shared attributes
 Shared by `<webwriter-choice>`, `<webwriter-order>`, `<webwriter-speech>`, `<webwriter-text>`, `<webwriter-dictation>`, `<webwriter-mark>`, `<webwriter-gap>`, `<webwriter-pairing>`, `<webwriter-categorize>`, `<webwriter-numeric>`, `<webwriter-image>`, `<webwriter-image-placements>`, `<webwriter-drawing>`:
@@ -1077,7 +1039,7 @@ Mentions portability or browser compatibility">
 ```html
 <webwriter-image-placements>
 	<p slot="prompt"></p>
-	<picture><img></picture>
+	<picture><img alt=""></picture>
 	<webwriter-image-placement-item><p></p></webwriter-image-placement-item>
 </webwriter-image-placements>
 ```
@@ -1235,4 +1197,4 @@ Examples and templates that WebWriter inserts as they are: Single/Multiple Choic
 <!-- webwriter:reference:end -->
 
 ---
-*Generated with @webwriter/build@1.16.0*
+*Generated with @webwriter/build@2.0.0*

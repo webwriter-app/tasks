@@ -309,8 +309,8 @@ export class AudioPlayer extends QuizElement {
 
 	render() {
 		return html`
-			<sl-button variant="primary" circle label=${this.playing ? this.msg("Pause") : this.msg("Play")} @click=${this.togglePlayPause}>
-				<sl-icon src=${this.playing ? PauseFillIcon : PlayFillIcon}></sl-icon>
+			<sl-button variant="primary" circle @click=${this.togglePlayPause}>
+				<sl-icon label=${this.playing ? this.msg("Pause") : this.msg("Play")} src=${this.playing ? PauseFillIcon : PlayFillIcon}></sl-icon>
 			</sl-button>
 			<span class="duration">${formatDuration(this.currentTime)} / ${formatDuration(this.duration)}</span>
 			<div class="waveform" ${ref(this.waveform.container)} @click=${this.handleWaveformClick}>
@@ -319,7 +319,7 @@ export class AudioPlayer extends QuizElement {
 			<sl-button-group>
 				<sl-dropdown placement="bottom-end">
 					<sl-button slot="trigger" caret>
-						<sl-icon src=${SlidersIcon}></sl-icon>
+						<sl-icon label=${this.msg("Options")} src=${SlidersIcon}></sl-icon>
 					</sl-button>
 					<div class="options">
 						<sl-range

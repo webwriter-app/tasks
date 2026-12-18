@@ -2,12 +2,6 @@
  "./widgets/webwriter-quiz-results": {
   "content": "webwriter-quiz-feedback?",
   "resize": "inline",
-  "importFormats": [
-   ".gift"
-  ],
-  "exportFormats": [
-   ".gift"
-  ],
   "label": {
    "_": "Task Results",
    "en": "Task Results",
@@ -1847,7 +1841,6 @@
   }
  },
  "./snippets/choice": {
-  "iconWidget": "webwriter-choice",
   "category": {
    "_": "Select",
    "en": "Select",
@@ -2083,7 +2076,6 @@
   }
  },
  "./snippets/order": {
-  "iconWidget": "webwriter-order",
   "category": {
    "_": "Arrange",
    "en": "Arrange",
@@ -2201,7 +2193,6 @@
   }
  },
  "./snippets/text": {
-  "iconWidget": "webwriter-text",
   "category": {
    "_": "Write",
    "en": "Write",
@@ -2319,7 +2310,6 @@
   }
  },
  "./snippets/mark": {
-  "iconWidget": "webwriter-mark",
   "category": {
    "_": "Select",
    "en": "Select",
@@ -2437,7 +2427,6 @@
   }
  },
  "./snippets/speech": {
-  "iconWidget": "webwriter-speech",
   "category": {
    "_": "Speak",
    "en": "Speak",
@@ -2555,7 +2544,6 @@
   }
  },
  "./snippets/gap": {
-  "iconWidget": "webwriter-gap",
   "category": {
    "_": "Write",
    "en": "Write",
@@ -2590,7 +2578,6 @@
   }
  },
  "./snippets/pairing": {
-  "iconWidget": "webwriter-pairing",
   "category": {
    "_": "Arrange",
    "en": "Arrange",
@@ -2708,7 +2695,6 @@
   }
  },
  "./snippets/categorize": {
-  "iconWidget": "webwriter-categorize",
   "category": {
    "_": "Arrange",
    "en": "Arrange",
@@ -2743,7 +2729,6 @@
   }
  },
  "./snippets/numeric": {
-  "iconWidget": "webwriter-numeric",
   "category": {
    "_": "Write",
    "en": "Write",
@@ -2778,7 +2763,6 @@
   }
  },
  "./snippets/image": {
-  "iconWidget": "webwriter-image",
   "category": {
    "_": "Draw",
    "en": "Draw",
@@ -2813,7 +2797,6 @@
   }
  },
  "./snippets/dictation": {
-  "iconWidget": "webwriter-dictation",
   "category": {
    "_": "Write",
    "en": "Write",
@@ -2848,7 +2831,6 @@
   }
  },
  "./snippets/image-placements": {
-  "iconWidget": "webwriter-image-placements",
   "category": {
    "_": "Draw",
    "en": "Draw",
@@ -2883,7 +2865,6 @@
   }
  },
  "./snippets/drawing": {
-  "iconWidget": "webwriter-drawing",
   "category": {
    "_": "Draw",
    "en": "Draw",
