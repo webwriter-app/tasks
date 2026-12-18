@@ -333,7 +333,7 @@ export class AudioRecorder extends QuizElement {
 		} else {
 			content = html`
 				${this.allowPause ? html`<sl-button circle @click=${() => (this.paused ? this.resumeRecording() : this.pauseRecording())}>
-					<sl-icon src=${this.paused ? PlayFillIcon : PauseFillIcon}></sl-icon>
+					<sl-icon label=${this.paused ? this.msg("Play") : this.msg("Pause")} src=${this.paused ? PlayFillIcon : PauseFillIcon}></sl-icon>
 				</sl-button>` : ""}
 				<span class="duration">${this.duration}</span>
 				<div class="waveform" ${ref(this.waveform.container)}>
@@ -345,12 +345,12 @@ export class AudioRecorder extends QuizElement {
 		return html`<sl-button
 				variant=${this.recording ? "danger" : "primary"}
 				circle
-				label=${this.finishing ? this.msg("Finishing recording…")
-					: this.recording ? this.msg("Stop recording") : this.msg("Start recording")}
 				?disabled=${this.disabled || this.requesting}
 				@click=${() => (this.recording ? this.stopRecording() : this.startRecording())}
 			>
-				<sl-icon src=${this.recording ? StopFillIcon : MicFillIcon}></sl-icon>
+				<sl-icon label=${this.finishing ? this.msg("Finishing recording…")
+						: this.recording ? this.msg("Stop recording") : this.msg("Start recording")}
+					src=${this.recording ? StopFillIcon : MicFillIcon}></sl-icon>
 			</sl-button>
 			${content}<slot name="progress"></slot>`;
 	}

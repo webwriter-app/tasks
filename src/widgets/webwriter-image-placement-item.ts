@@ -57,7 +57,7 @@ export class WebwriterImagePlacementItem extends WebwriterGridItem {
 
 	#activity = new CardActivity(this);
 
-	get selectionStates() { return this.#activity.states; }
+	get editorStates() { return this.#activity.states; }
 
 	private keepSelectionOnCardPress(event: MouseEvent) {
 		const target = event.target;

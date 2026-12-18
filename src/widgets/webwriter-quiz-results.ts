@@ -1,12 +1,11 @@
-import type { Declared, OptionDeclaration } from "@webwriter/lit";
-import type { MsgFn } from "@lit/localize";
+import { checkFileSize } from "@webwriter/widget/messages/shared";
 import { str } from "@lit/localize";
 import SlButton from "@shoelace-style/shoelace/dist/components/button/button.component.js";
 import SlDialog from "@shoelace-style/shoelace/dist/components/dialog/dialog.component.js";
 import SlIconButton from "@shoelace-style/shoelace/dist/components/icon-button/icon-button.component.js";
 import SlIcon from "@shoelace-style/shoelace/dist/components/icon/icon.component.js";
 import SlProgressBar from "@shoelace-style/shoelace/dist/components/progress-bar/progress-bar.component.js";
-import "@shoelace-style/shoelace/dist/themes/light.css";
+import "@webwriter/lit/shoelace.css";
 import { transaction } from "@webwriter/widget/transaction";
 import WarningIcon from "@tabler/icons/outline/alert-triangle.svg";
 import CircleCheckIcon from "@tabler/icons/outline/circle-check.svg";
@@ -215,39 +214,68 @@ export class WebwriterQuizResults extends QuizElement implements QuizResultsElem
 		}
 
 		@container (max-width: 420px) {
+			/* The same columns in both modes keep the buttons in place when editing starts. */
 			.final-actions {
-				flex-wrap: nowrap;
+				display: grid;
+				grid-template-columns: fit-content(35%) minmax(0, max-content) minmax(3rem, 1fr);
+				grid-template-rows: 24px minmax(16px, auto);
 				align-items: center;
-				column-gap: var(--sl-spacing-2x-small);
+				gap: 0 var(--sl-spacing-2x-small);
+			}
+
+			.final-actions > sl-button {
+				grid-row: 1 / 3;
+				min-inline-size: 0;
+			}
+
+			.final-actions > sl-button::part(base) {
+				inline-size: 100%;
+				align-items: center;
 			}
 
 			.final-actions > sl-button::part(label) {
-				padding-inline: var(--sl-spacing-x-small);
+				padding-inline: var(--sl-spacing-2x-small);
+				white-space: normal;
+				overflow-wrap: anywhere;
+				line-height: 1.2;
+				min-inline-size: 0;
+			}
+
+			.final-actions .feedback-toggle,
+			.edit-toolbar {
+				grid-column: 3;
+				justify-self: end;
+				max-inline-size: 100%;
+				min-inline-size: 0;
+			}
+
+			.final-actions .feedback-toggle {
+				grid-row: 1;
+				align-items: center;
+				min-block-size: 24px;
+				min-inline-size: 24px;
+			}
+
+			.final-actions .feedback-toggle sl-icon {
+				flex: none;
 			}
 
 			.edit-toolbar {
-				flex-wrap: nowrap;
-				min-inline-size: 0;
-				column-gap: var(--sl-spacing-2x-small);
+				grid-row: 2;
+				font-size: var(--sl-font-size-x-small);
+				line-height: 1.2;
 			}
 
-			.final-actions :is(.header-control, .author-note, .label) {
-				min-inline-size: 0;
-			}
-
-			.final-actions :is(.author-note, .label) {
+			.author-note {
+				position: relative;
 				overflow: hidden;
 				text-overflow: ellipsis;
 			}
-
-			.final-actions .header-control sl-icon {
-				flex: none;
-			}
 		}
 
-		@container (max-width: 280px) {
-			.final-actions > sl-button::part(label) {
-				padding-inline: var(--sl-spacing-2x-small);
+		@container (max-width: 310px) {
+			.feedback-toggle .label {
+				display: none;
 			}
 		}
 
@@ -268,29 +296,17 @@ export class WebwriterQuizResults extends QuizElement implements QuizResultsElem
 		"sl-progress-bar": SlProgressBar,
 	};
 
-	static convertFrom = { ".gift": "importGift" };
-	static convertTo = { ".gift": "exportGift" };
-
-	static options: Record<string, Declared<OptionDeclaration>> = {
-		detailedFeedback: { type: "boolean", label: (widget: { msg: MsgFn }) => widget.msg("Show detailed feedback") },
-		confirmSubmit: { type: "boolean", label: (widget: { msg: MsgFn }) => widget.msg("Require confirmation before submitting") },
-		confirmReset: { type: "boolean", label: (widget: { msg: MsgFn }) => widget.msg("Require confirmation before resetting") },
-		hideTaskTitle: { type: "boolean", label: (widget: { msg: MsgFn }) => widget.msg("Hide task labels") },
-		hidePoints: { type: "boolean", label: (widget: { msg: MsgFn }) => widget.msg("Hide points") },
-	};
-
-	static signals = {
-		/** Share of the quiz's points reached, 0 to 1; 0 until submitted. */
-		score: {
-			shape: "number",
-			label: { _: "Score" },
-		},
-		/** Whether the quiz was submitted. */
-		complete: {
-			shape: "boolean",
-			label: { _: "Submitted" },
-		},
-	};
+	get options() {
+		return this.visibleOptions({
+			detailedFeedback: { type: "checkbox", label: this.msg("Show detailed feedback") },
+			confirmSubmit: { type: "checkbox", label: this.msg("Require confirmation before submitting") },
+			confirmReset: { type: "checkbox", label: this.msg("Require confirmation before resetting") },
+			hideTaskTitle: { type: "checkbox", label: this.msg("Hide task labels") },
+			hidePoints: { type: "checkbox", label: this.msg("Hide points") },
+			importGift: { type: "file", accept: ".gift", label: { _: "Import GIFT", de: "GIFT importieren" } },
+			exportGift: { type: "button", label: { _: "Export GIFT", de: "GIFT exportieren" } },
+		});
+	}
 
 	/**
 	 * Shows learners per-answer feedback and the solutions after submitting the quiz. A task checked on its own
@@ -332,17 +348,26 @@ export class WebwriterQuizResults extends QuizElement implements QuizResultsElem
 	#activity = new CardActivity(this);
 
 	/** @internal The custom states of the card; the editor marks its selection in them. */
-	get selectionStates() {
+	get editorStates() {
 		return this.#activity.states;
 	}
 
 	#score = signal(0);
 	#complete = signal(false);
 
-	/** The published signals that `static signals` declares. */
-	signals = {
-		score: computed(() => this.#score.get()),
-		complete: computed(() => this.#complete.get()),
+	readonly signals = {
+		/** Share of the quiz's points reached, 0 to 1; 0 until submitted. */
+		score: {
+			signal: computed(() => this.#score.get()),
+			shape: "number",
+			label: { _: "Score" },
+		},
+		/** Whether the quiz was submitted. */
+		complete: {
+			signal: computed(() => this.#complete.get()),
+			shape: "boolean",
+			label: { _: "Submitted" },
+		},
 	};
 
 	private unsubscribe?: () => void;
@@ -366,10 +391,18 @@ export class WebwriterQuizResults extends QuizElement implements QuizResultsElem
 		setQuizResultsConnected(this, false);
 	}
 
+	protected willUpdate(changed: PropertyValues) {
+		super.willUpdate(changed);
+		if (!this.unanswered.length) return;
+		const members = new Set(this.tasks);
+		const missing = this.unanswered.filter(task => members.has(task) && !task.checkValidity());
+		if (missing.length !== this.unanswered.length) this.unanswered = missing;
+	}
+
 	protected updated(changed: PropertyValues) {
 		super.updated(changed);
-		if (this.editing || this.tasks.length) this.selectionStates.add("results-card-visible");
-		else this.selectionStates.delete("results-card-visible");
+		if (this.editing || this.tasks.length) this.editorStates.add("results-card-visible");
+		else this.editorStates.delete("results-card-visible");
 		if (changed.has("editable") && this.editing) this.confirmationAction = undefined;
 		// The tasks show their numbers and points as this card says.
 		if (changed.has("hidePoints") || changed.has("hideTaskTitle") || changed.has("editable")) {
@@ -457,7 +490,8 @@ export class WebwriterQuizResults extends QuizElement implements QuizResultsElem
 	}
 
 	/** @internal Inserts the tasks of a GIFT file before this card; the file is parsed before the document changes. */
-	async importGift(file: File) {
+	async importGift([file]: File[]) {
+		await checkFileSize(this, file);
 		let tasks: HTMLElement[];
 		try {
 			tasks = importGift(this.ownerDocument, await file.text());

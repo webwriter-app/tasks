@@ -56,7 +56,7 @@ export const gridCardStyles = css`
 		}
 
 		&.dimmed:not(:hover, :focus-visible, :has(:focus-visible), .counterpart-hovered, [aria-pressed="true"], [data-ww-dragging]) {
-			opacity: 0.55;
+			opacity: 0.88;
 		}
 
 		&[data-ww-drag]:not(.key) {
@@ -139,7 +139,8 @@ export const gridPoolStyles = css`
 		border: 1px dashed transparent;
 		border-radius: var(--sl-border-radius-medium);
 		background: var(--sl-color-neutral-50);
-		transition: var(--sl-transition-fast) background-color, var(--sl-transition-fast) border-color;
+		/* Keep the label and its background in the same color scheme during theme changes. */
+		transition: var(--sl-transition-fast) border-color;
 
 		&[data-ww-drop-over] {
 			border-color: var(--ww-theme-accent-1, var(--sl-color-primary-500));
@@ -155,7 +156,7 @@ export const gridPoolStyles = css`
 	}
 
 	.slot-placeholder {
-		color: var(--sl-color-neutral-500);
+		color: var(--sl-color-neutral-700);
 		font-size: var(--sl-font-size-x-small);
 	}
 `;
@@ -170,6 +171,11 @@ export const gridStyles = [WebwriterTask.styles, gridCardStyles, gridPoolStyles,
 		margin: 0 0 var(--sl-spacing-x-small);
 		color: var(--sl-color-neutral-600);
 		font-size: var(--sl-font-size-small);
+	}
+
+	.grid-wrap:focus-visible {
+		outline: 2px solid var(--sl-color-primary-700, Highlight);
+		outline-offset: 2px;
 	}
 
 	.grid-wrap {

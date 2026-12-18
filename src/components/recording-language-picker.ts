@@ -1,6 +1,17 @@
 import { LanguagePicker } from "@webwriter/widget/language-picker";
 import { css } from "lit";
 
+// Keep the speech recognition choices available even when the editor uses
+// one translation for several dialects, or has no translation in that language.
+const recordingLocales = [
+	"eu", "cy", "la", "sr-Cyrl", "sr-Latn", "fr-FR", "fr-CA", "fr-BE", "fr-CH",
+	"es-ES", "es-419", "fa-IR", "fa-AF", "ps", "jv", "tl", "mn", "bn-BD", "bn-IN",
+	"pa-Guru", "pa-Arab", "gu", "mr", "kn", "or", "ne", "si", "ta", "ml", "my",
+	"th", "lo", "km", "kk-Cyrl", "kk-Latn", "ky", "uz-Latn", "uz-Cyrl", "tg",
+	"tk", "dv", "ka", "hy", "hyw", "az-Latn", "tpi",
+];
+const languageNames = new Intl.DisplayNames("en", { type: "language", languageDisplay: "standard" });
+
 export class RecordingLanguagePicker extends LanguagePicker {
 	private caption?: HTMLSpanElement;
 
@@ -9,6 +20,17 @@ export class RecordingLanguagePicker extends LanguagePicker {
 		const root = this.shadowRoot;
 		const select = root?.querySelector<HTMLSelectElement>('select[part~="control"]');
 		if (!root || !select) return;
+		const listed = new Set(Array.from(select.options, option => option.value));
+		for (const code of recordingLocales) {
+			if (listed.has(code)) continue;
+			const name = languageNames.of(code) ?? code;
+			const native = new Intl.DisplayNames(code, { type: "language", fallback: "none" }).of(code);
+			const option = this.ownerDocument.createElement("option");
+			option.value = code;
+			option.text = native && native !== name ? `${name} (${native})` : name;
+			select.add(option, Array.from(select.options).find(other =>
+				other.value && other.text.localeCompare(name, "en") > 0) ?? null);
+		}
 		for (const option of select.options) {
 			if (!option.value || !option.text.endsWith(")")) continue;
 			const native = new Intl.DisplayNames(option.value, { type: "language", fallback: "none" }).of(option.value);

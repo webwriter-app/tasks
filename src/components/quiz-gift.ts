@@ -56,8 +56,11 @@ export function giftQuestionOf(task: Element): GiftQuestion | GiftSkipped {
 			if (task.getAttribute("mode") === "true-false") {
 				return { kind: "true-false", text, answer: !solution.false || Boolean(solution.true) };
 			}
-			const multiple = task.getAttribute("mode") === "multiple";
+			// A grid has answers per row, which a single GIFT choice cannot represent.
+			if (task.hasAttribute("grid")) return { kind: "skipped", type: "webwriter-choice[grid]" };
+			const multiple = task.getAttribute("mode") !== "single";
 			const options = items(task, "webwriter-choice-item").map(item => ({ text: contentText(item), correct: Boolean(item.id && solution[item.id]) }));
+			if (!options.length || options.some(option => !option.text)) return { kind: "skipped", type: task.localName };
 			const firstCorrect = options.findIndex(option => option.correct);
 			return { kind: "choice", text, multiple, options: multiple ? options : options.map((option, index) => ({ ...option, correct: index === firstCorrect })) };
 		}

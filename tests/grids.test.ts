@@ -90,6 +90,18 @@ describe("task grid layouts", function () {
 			<webwriter-grid-item id="r2"><p>The sun is cold.</p></webwriter-grid-item>
 		</webwriter-choice></div>`;
 
+		it("names each choice with its row and column headers", async function () {
+			const task = mount(html).querySelector("webwriter-choice")!;
+			await done(task);
+			const root = task.shadowRoot!;
+			const cells = root.querySelectorAll(".cell-label input");
+			assert.lengthOf(cells, 4);
+			for (const cell of cells) {
+				const headers = cell.getAttribute("aria-labelledby")!.split(" ").map(id => root.getElementById(id)!.getAttribute("scope"));
+				assert.deepEqual(headers, ["row", "col"]);
+			}
+		});
+
 		it("converts a rich choice to a flush grid header without replacing its content", async function () {
 			const choice = mount(`<webwriter-choice mode="multiple">
 				<webwriter-choice-item id="video"><video controls></video></webwriter-choice-item>
@@ -295,9 +307,9 @@ describe("task grid layouts", function () {
 			assert.closeTo(root.querySelector("th.col-header")!.getBoundingClientRect().width, 148, 1);
 			assert.closeTo(root.querySelector("tbody tr")!.getBoundingClientRect().height, 96, 1);
 			for (const [header, axis, size] of [[column, "width", 148], [row, "height", 96]] as const) {
-				header.selectionStates.add("ww-element-selected");
+				header.editorStates.add("ww-element-selected");
 				assert.closeTo(parseFloat(getComputedStyle(header)[axis]), size, 1, "the resize gesture starts at the existing track size");
-				header.selectionStates.delete("ww-element-selected");
+				header.editorStates.delete("ww-element-selected");
 			}
 		});
 

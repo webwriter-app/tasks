@@ -1,6 +1,6 @@
 {
   "name": "@webwriter/tasks",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "type": "module",
   "description": "Create interactive quizzes with multiple-choice, ordering, free-text, highlighting, and speech tasks.",
   "keywords": [
@@ -28,14 +28,10 @@
     "widget-allows-pointer-input",
     "widget-allows-keyboard-input",
     "widget-allows-touch-input",
-    "widget-has-content",
     "widget-responsive",
     "widget-themeable",
     "widget-printable",
     "widget-stateful",
-    "widget-configurable",
-    "widget-reactive",
-    "widget-testable",
     "widget-supports-shared-dependencies",
     "quiz",
     "choice",
@@ -149,8 +145,8 @@
   "author": "Frederic Salmen <frederic@fsalmen.de>",
   "repository": "https://github.com/webwriter-app/tasks",
   "scripts": {
-    "prepublishOnly": "node scripts/build-widgets.mjs --shared-dependencies && node scripts/build-exports.mjs",
-    "dev": "node scripts/build-widgets.mjs dev --shared-dependencies",
+    "prepublishOnly": "build --shared-dependencies && node scripts/build-exports.mjs",
+    "dev": "build dev --shared-dependencies",
     "localize": "npx @lit/localize-tools extract && npx @lit/localize-tools build",
     "localize:apply": "node scripts/apply-translations.mjs"
   },
@@ -158,15 +154,15 @@
     "@lit/localize": "^0.12.2",
     "@shoelace-style/shoelace": "^2.20.1",
     "@tabler/icons": "^3.53.0",
-    "@webwriter/lit": "^3.4.0",
-    "@webwriter/widget": "^1.6.0",
+    "@webwriter/lit": "^4.0.0",
+    "@webwriter/widget": "^2.0.0",
     "lit": "^3.3.3"
   },
   "devDependencies": {
     "@lit/localize-tools": "^0.8.2",
     "@types/chai": "^5.2.3",
     "@types/mocha": "^10.0.10",
-    "@webwriter/build": "^1.15.0",
+    "@webwriter/build": "^2.0.0",
     "chai": "^6.3.0",
     "mocha": "^12.0.3",
     "typescript": "^7.0.2"

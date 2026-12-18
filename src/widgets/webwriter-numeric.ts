@@ -1,4 +1,3 @@
-import type { MsgFn } from "@lit/localize";
 import AdjustmentsIcon from "@tabler/icons/outline/adjustments-horizontal.svg";
 import { transaction } from "@webwriter/widget/transaction";
 import { css, html, nothing, type PropertyValues } from "lit";
@@ -229,7 +228,7 @@ export class WebwriterNumeric extends WebwriterTask {
 			justify-content: space-between;
 			gap: var(--sl-spacing-2x-small);
 			min-block-size: calc(24px + 1lh);
-			color: var(--sl-color-neutral-500);
+			color: var(--sl-color-neutral-700);
 			font-size: var(--sl-font-size-x-small);
 			line-height: 1.25;
 			font-variant-numeric: tabular-nums;
@@ -391,62 +390,64 @@ export class WebwriterNumeric extends WebwriterTask {
 		}
 	`];
 
-	static options = {
-		...WebwriterTask.options,
-		mode: {
-			type: "select",
-			label: (widget: { msg: MsgFn }) => widget.msg("Input type"),
-			options: [
-				{ value: "input", label: (widget: { msg: MsgFn }) => widget.msg("Number") },
-				{ value: "slider", label: (widget: { msg: MsgFn }) => widget.msg("Slider") },
-				{ value: "datetime", label: (widget: { msg: MsgFn }) => widget.msg("Date/Time") },
-			],
-		},
-		gradingMethod: {
-			type: "select",
-			label: (widget: { msg: MsgFn }) => widget.msg("Grading Method"),
-			options: [
-				{
-					value: "exact",
-					label: (widget: { msg: MsgFn }) => widget.msg("Within tolerance"),
-					description: (widget: { msg: MsgFn }) => widget.msg("Full credit within tolerance, with optional linear partial-credit band."),
-				},
-				selfAssessmentOption,
-				{
-					value: "ungraded",
-					label: (widget: { msg: MsgFn }) => widget.msg("Ungraded"),
-					description: (widget: { msg: MsgFn }) => widget.msg("Responses are recorded without scoring."),
-				},
-			],
-		},
-		tolerance: { type: Number, min: 0, label: (widget: { msg: MsgFn }) => widget.msg("Tolerance (±)") },
-		toleranceMode: {
-			type: "select",
-			label: (widget: { msg: MsgFn }) => widget.msg("Tolerance type"),
-			options: [
-				{ value: "absolute", label: (widget: { msg: MsgFn }) => widget.msg("Absolute (± value)") },
-				{ value: "relative", label: (widget: { msg: MsgFn }) => widget.msg("Relative (± %)") },
-			],
-		},
-		partialRange: {
-			type: Number,
-			min: 0,
-			label: (widget: { msg: MsgFn }) => widget.msg("Partial credit band"),
-			description: (widget: { msg: MsgFn }) => widget.msg("Extra range beyond tolerance where credit decays linearly to zero."),
-		},
-		unit: { type: "string", label: (widget: { msg: MsgFn }) => widget.msg("Unit") },
-		min: { type: "number", label: (widget: { msg: MsgFn }) => widget.msg("Minimum") },
-		max: { type: "number", label: (widget: { msg: MsgFn }) => widget.msg("Maximum") },
-		step: { type: "number", label: (widget: { msg: MsgFn }) => widget.msg("Step") },
-	};
+	get #optionDefinitions() {
+		return {
+			...super.options,
+			mode: {
+				type: "select" as const,
+				label: this.msg("Input type"),
+				options: [
+					{ value: "input", label: this.msg("Number") },
+					{ value: "slider", label: this.msg("Slider") },
+					{ value: "datetime", label: this.msg("Date/Time") },
+				],
+			},
+			gradingMethod: {
+				type: "select" as const,
+				label: this.msg("Grading Method"),
+				options: [
+					{
+						value: "exact",
+						label: this.msg("Within tolerance"),
+						description: this.msg("Full credit within tolerance, with optional linear partial-credit band."),
+					},
+					selfAssessmentOption(this.msg),
+					{
+						value: "ungraded",
+						label: this.msg("Ungraded"),
+						description: this.msg("Responses are recorded without scoring."),
+					},
+				],
+			},
+			tolerance: { type: "number" as const, min: 0, label: this.msg("Tolerance (±)") },
+			toleranceMode: {
+				type: "select" as const,
+				label: this.msg("Tolerance type"),
+				options: [
+					{ value: "absolute", label: this.msg("Absolute (± value)") },
+					{ value: "relative", label: this.msg("Relative (± %)") },
+				],
+			},
+			partialRange: {
+				type: "number" as const,
+				min: 0,
+				label: this.msg("Partial credit band"),
+				description: this.msg("Extra range beyond tolerance where credit decays linearly to zero."),
+			},
+			unit: { type: "text" as const, label: this.msg("Unit") },
+			min: { type: "number" as const, label: this.msg("Minimum") },
+			max: { type: "number" as const, label: this.msg("Maximum") },
+			step: { type: "number" as const, label: this.msg("Step") },
+		};
+	}
 
 	static gradingOptions = ["points", "gradingMethod"];
 
 	get options() {
 		const omitted = this.mode === "slider" ? [] : ["min", "max", "step"];
-		if (this.mode !== "datetime") return this.declarationsWithout("options", omitted);
-		const options = this.declarationsWithout("options", [...omitted, "tolerance", "toleranceMode", "partialRange", "unit"]);
-		const grading = options.gradingMethod as { options: { value: string; label: string }[] };
+		if (this.mode !== "datetime") return this.visibleOptions(this.#optionDefinitions, omitted);
+		const options = this.visibleOptions(this.#optionDefinitions, [...omitted, "tolerance", "toleranceMode", "partialRange", "unit"]);
+		const grading = options.gradingMethod as { type: "select"; options: { value: string; label: string }[] };
 		return {
 			...options,
 			gradingMethod: {
@@ -598,10 +599,9 @@ export class WebwriterNumeric extends WebwriterTask {
 	}
 
 	protected renderHelperSwitches() {
-		const { label: legend, options: modes } = WebwriterNumeric.options.mode;
-		const widget = { msg: this.msg };
+		const { label: legend, options: modes } = this.#optionDefinitions.mode;
 		return html`<fieldset class="numeric-modes edit-only">
-			<legend class="visually-hidden">${legend(widget)}</legend>
+			<legend class="visually-hidden">${legend}</legend>
 			${modes.map(({ value, label }) => html`
 				<input class="visually-hidden" id=${`numeric-mode-${value}`} name="numeric-mode" type="radio"
 					value=${value} .checked=${live(this.mode === value)}
@@ -609,7 +609,7 @@ export class WebwriterNumeric extends WebwriterTask {
 						if (!this.isConnected || !this.editing || this.mode === value) return;
 						transaction(this, () => this.setAttribute("mode", value));
 					}}>
-				<label for=${`numeric-mode-${value}`}>${label(widget)}</label>
+				<label for=${`numeric-mode-${value}`}>${label}</label>
 			`)}
 		</fieldset>`;
 	}
@@ -775,7 +775,7 @@ export class WebwriterNumeric extends WebwriterTask {
 				<input type=${this.nativeDateTimeType} step="any" class=${classMap({ "num-input": true, correct, wrong })}
 					.value=${live(editing ? expected : this.dateTimeValue(this.dateTimeAnswer))}
 					?disabled=${locked} aria-label=${editing ? this.msg("Solution") : this.msg("Answer")}
-					aria-describedby="answer-helper"
+					aria-describedby=${this.answerDescription("answer-helper")} aria-invalid=${this.missingAnswer ? "true" : nothing}
 					@input=${(event: Event) => {
 						const input = event.currentTarget as HTMLInputElement;
 						const value = input.validity.valid ? input.value : "";
@@ -806,7 +806,7 @@ export class WebwriterNumeric extends WebwriterTask {
 							.value=${live(String(sliderVal))}
 							?disabled=${locked}
 							aria-label=${editing ? this.msg("Solution") : this.msg("Answer")}
-							aria-describedby="answer-helper"
+							aria-describedby=${this.answerDescription("answer-helper")} aria-invalid=${this.missingAnswer ? "true" : nothing}
 							aria-valuetext=${unitText ? `${sliderVal} ${unitText}` : nothing}
 							@input=${(e: Event) => {
 								const next = Number((e.target as HTMLInputElement).value);
@@ -846,7 +846,7 @@ export class WebwriterNumeric extends WebwriterTask {
 					.value=${live(displayVal)}
 					?disabled=${locked}
 					aria-label=${editing ? this.msg("Solution") : this.msg("Answer")}
-					aria-describedby="answer-helper"
+					aria-describedby=${this.answerDescription("answer-helper")} aria-invalid=${this.missingAnswer ? "true" : nothing}
 					@input=${(e: Event) => {
 						const raw = (e.target as HTMLInputElement).value.trim();
 						if (editing) {

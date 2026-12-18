@@ -1,4 +1,3 @@
-import type { MsgFn } from "@lit/localize";
 import { str } from "@lit/localize";
 import SlIconButton from "@shoelace-style/shoelace/dist/components/icon-button/icon-button.component.js";
 import InputCursorIcon from "@tabler/icons/outline/cursor-text.svg";
@@ -173,48 +172,46 @@ export abstract class GapGridTask extends GridTask {
 		"gap-choices-editor": GapChoicesEditor,
 	};
 
-	static gridActions = {
-		...WebwriterTask.actions,
-		addRow: { label: (widget: { msg: MsgFn }) => widget.msg("Add Row") },
-		addColumn: { label: (widget: { msg: MsgFn }) => widget.msg("Add Column") },
-	};
-
-	static gridOptions = {
-		...WebwriterTask.options,
-		...textToleranceOptions,
-		showColumnHeaders: { type: "boolean", label: (widget: { msg: MsgFn }) => widget.msg("Show column headers") },
-		showRowHeaders: { type: "boolean", label: (widget: { msg: MsgFn }) => widget.msg("Show row headers") },
-		gradingMethod: {
-			type: "select",
-			label: (widget: { msg: MsgFn }) => widget.msg("Grading Method"),
-			options: [
-				{
-					value: "pass-fail",
-					label: (widget: { msg: MsgFn }) => widget.msg("All or nothing"),
-					description: (widget: { msg: MsgFn }) => widget.msg("Full credit only if every gap cell is correct."),
-				},
-				{
-					value: "partial",
-					label: (widget: { msg: MsgFn }) => widget.msg("Per cell"),
-					description: (widget: { msg: MsgFn }) => widget.msg("Proportional credit for each correct gap cell."),
-				},
-				{
-					value: "partial-row",
-					label: (widget: { msg: MsgFn }) => widget.msg("Per row"),
-					description: (widget: { msg: MsgFn }) => widget.msg("Proportional credit for each row where all gaps are correct."),
-				},
-				selfAssessmentOption,
-				{
-					value: "ungraded",
-					label: (widget: { msg: MsgFn }) => widget.msg("Ungraded"),
-					description: (widget: { msg: MsgFn }) => widget.msg("Responses are recorded without scoring."),
-				},
-			],
-		},
-	};
+	get #gridOptions() {
+		return {
+			...super.options,
+			...textToleranceOptions(this.msg),
+			showColumnHeaders: { type: "checkbox" as const, label: this.msg("Show column headers") },
+			showRowHeaders: { type: "checkbox" as const, label: this.msg("Show row headers") },
+			gradingMethod: {
+				type: "select" as const,
+				label: this.msg("Grading Method"),
+				options: [
+					{
+						value: "pass-fail",
+						label: this.msg("All or nothing"),
+						description: this.msg("Full credit only if every gap cell is correct."),
+					},
+					{
+						value: "partial",
+						label: this.msg("Per cell"),
+						description: this.msg("Proportional credit for each correct gap cell."),
+					},
+					{
+						value: "partial-row",
+						label: this.msg("Per row"),
+						description: this.msg("Proportional credit for each row where all gaps are correct."),
+					},
+					selfAssessmentOption(this.msg),
+					{
+						value: "ungraded",
+						label: this.msg("Ungraded"),
+						description: this.msg("Responses are recorded without scoring."),
+					},
+				],
+			},
+			addRow: { type: "button" as const, label: this.msg("Add Row") },
+			addColumn: { type: "button" as const, label: this.msg("Add Column") },
+		};
+	}
 
 	protected gridOptions() {
-		return this.declarationsWithout("options", [], GapGridTask.gridOptions);
+		return this.visibleOptions(this.#gridOptions);
 	}
 
 	/** Grid only: learners see the header row from `columns`. On by default; saved markup cannot turn it off yet. */

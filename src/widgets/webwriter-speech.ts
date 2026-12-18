@@ -1,5 +1,5 @@
-import { str, type MsgFn } from "@lit/localize";
-import "@shoelace-style/shoelace/dist/themes/light.css";
+import { str } from "@lit/localize";
+import "@webwriter/lit/shoelace.css";
 import MicIcon from "@tabler/icons/outline/microphone.svg";
 import { css, html, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -156,35 +156,37 @@ export class WebwriterSpeech extends WebwriterTask {
 		"ww-language-picker": RecordingLanguagePicker,
 	};
 
-	static options = {
-		...WebwriterTask.options,
-		required: {
-			type: "boolean",
-			label: (widget: WebwriterSpeech) => widget.msg("Require a recording before submitting"),
-		},
-		gradingMethod: {
-			type: "select",
-			label: (widget: { msg: MsgFn }) => widget.msg("Grading Method"),
-			options: [
-				{
-					value: "transcript",
-					label: (widget: { msg: MsgFn }) => widget.msg("Match transcript"),
-					description: (widget: { msg: MsgFn }) => widget.msg("Full credit when the spoken words match the reference transcript."),
-				},
-				{
-					value: "partial",
-					label: (widget: { msg: MsgFn }) => widget.msg("Partial credit"),
-					description: (widget: { msg: MsgFn }) => widget.msg("Give credit word by word, with deductions for missing, extra, or changed words."),
-				},
-				selfAssessmentOption,
-				{
-					value: "ungraded",
-					label: (widget: { msg: MsgFn }) => widget.msg("Ungraded"),
-					description: (widget: { msg: MsgFn }) => widget.msg("Shows the optional sample for comparison without scoring."),
-				},
-			],
-		},
-	};
+	get options() {
+		return this.visibleOptions({
+			...super.options,
+			required: {
+				type: "checkbox",
+				label: this.msg("Require a recording before submitting"),
+			},
+			gradingMethod: {
+				type: "select",
+				label: this.msg("Grading Method"),
+				options: [
+					{
+						value: "transcript",
+						label: this.msg("Match transcript"),
+						description: this.msg("Full credit when the spoken words match the reference transcript."),
+					},
+					{
+						value: "partial",
+						label: this.msg("Partial credit"),
+						description: this.msg("Give credit word by word, with deductions for missing, extra, or changed words."),
+					},
+					selfAssessmentOption(this.msg),
+					{
+						value: "ungraded",
+						label: this.msg("Ungraded"),
+						description: this.msg("Shows the optional sample for comparison without scoring."),
+					},
+				],
+			},
+		});
+	}
 
 	static gradingOptions = ["points", "gradingMethod"];
 

@@ -1,4 +1,3 @@
-import type { MsgFn } from "@lit/localize";
 import SlIconButton from "@shoelace-style/shoelace/dist/components/icon-button/icon-button.component.js";
 import UndoIcon from "@tabler/icons/outline/arrow-back-up.svg";
 import BrushIcon from "@tabler/icons/outline/brush.svg";
@@ -195,7 +194,7 @@ export class WebwriterDrawing extends WebwriterTask {
 		}
 
 		.size-option {
-			min-inline-size: 2.375rem;
+			min-inline-size: max(24px, 2.375rem);
 			white-space: nowrap;
 		}
 
@@ -391,32 +390,34 @@ export class WebwriterDrawing extends WebwriterTask {
 		"sl-icon-button": SlIconButton,
 	};
 
-	static options = {
-		...WebwriterTask.options,
-		required: { type: "boolean", label: (widget: { msg: MsgFn }) => widget.msg("Require a drawing before submitting") },
-		canvasHeight: {
-			type: "number",
-			label: (widget: { msg: MsgFn }) => widget.msg("Canvas height"),
-			min: MIN_CANVAS_HEIGHT,
-		},
-		gradingMethod: {
-			type: "select",
-			label: (widget: { msg: MsgFn }) => widget.msg("Grading Method"),
-			options: [
-				{
-					value: "completion",
-					label: (widget: { msg: MsgFn }) => widget.msg("Completion credit"),
-					description: (widget: { msg: MsgFn }) => widget.msg("Full credit when a drawing is submitted."),
-				},
-				selfAssessmentOption,
-				{
-					value: "ungraded",
-					label: (widget: { msg: MsgFn }) => widget.msg("Ungraded"),
-					description: (widget: { msg: MsgFn }) => widget.msg("Shows the optional sample for comparison without scoring."),
-				},
-			],
-		},
-	};
+	get options() {
+		return this.visibleOptions({
+			...super.options,
+			required: { type: "checkbox", label: this.msg("Require a drawing before submitting") },
+			canvasHeight: {
+				type: "number",
+				label: this.msg("Canvas height"),
+				min: MIN_CANVAS_HEIGHT,
+			},
+			gradingMethod: {
+				type: "select",
+				label: this.msg("Grading Method"),
+				options: [
+					{
+						value: "completion",
+						label: this.msg("Completion credit"),
+						description: this.msg("Full credit when a drawing is submitted."),
+					},
+					selfAssessmentOption(this.msg),
+					{
+						value: "ungraded",
+						label: this.msg("Ungraded"),
+						description: this.msg("Shows the optional sample for comparison without scoring."),
+					},
+				],
+			},
+		});
+	}
 
 	static gradingOptions = ["points", "gradingMethod"];
 
@@ -837,7 +838,7 @@ export class WebwriterDrawing extends WebwriterTask {
 	private renderPicker(kind: "color" | "size", label: string, selection: string, preview: TemplateResult, options: TemplateResult) {
 		const id = `sketch-${kind}`;
 		const popup = kind === "color" ? this.colorPopup : this.sizePopup;
-		const description = `${label} (${selection})`;
+		const description = kind === "size" ? `${selection} – ${label}` : `${label} (${selection})`;
 		return html`<div class=${`toolbar-picker ${kind}-picker`}>
 			<div class="inline-options" role="group" aria-label=${label}>${options}</div>
 			<button type="button" class="tool-btn picker-trigger" aria-label=${description} title=${description}

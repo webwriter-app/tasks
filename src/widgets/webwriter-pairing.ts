@@ -1,4 +1,3 @@
-import type { MsgFn } from "@lit/localize";
 import type SlSwitch from "@shoelace-style/shoelace/dist/components/switch/switch.component.js";
 import { announcer, type Announcer } from "@webwriter/widget/announce";
 import { PointerGesture } from "@webwriter/widget/gesture";
@@ -72,31 +71,33 @@ export class WebwriterPairing extends WebwriterTask {
 
 	static styles = pairingStyles;
 
-	static options = {
-		...WebwriterTask.options,
-		gradingMethod: {
-			type: "select",
-			label: (widget: { msg: MsgFn }) => widget.msg("Grading Method"),
-			options: [
-				{
-					value: "pass-fail",
-					label: (widget: { msg: MsgFn }) => widget.msg("All or nothing"),
-					description: (widget: { msg: MsgFn }) => widget.msg("Full credit only if every pair matches."),
-				},
-				{
-					value: "partial",
-					label: (widget: { msg: MsgFn }) => widget.msg("Per correct pair"),
-					description: (widget: { msg: MsgFn }) => widget.msg("Proportional credit for each correctly matched pair."),
-				},
-				selfAssessmentOption,
-				{
-					value: "ungraded",
-					label: (widget: { msg: MsgFn }) => widget.msg("Ungraded"),
-					description: (widget: { msg: MsgFn }) => widget.msg("Responses are recorded without scoring."),
-				},
-			],
-		},
-	};
+	get options() {
+		return this.visibleOptions({
+			...super.options,
+			gradingMethod: {
+				type: "select",
+				label: this.msg("Grading Method"),
+				options: [
+					{
+						value: "pass-fail",
+						label: this.msg("All or nothing"),
+						description: this.msg("Full credit only if every pair matches."),
+					},
+					{
+						value: "partial",
+						label: this.msg("Per correct pair"),
+						description: this.msg("Proportional credit for each correctly matched pair."),
+					},
+					selfAssessmentOption(this.msg),
+					{
+						value: "ungraded",
+						label: this.msg("Ungraded"),
+						description: this.msg("Responses are recorded without scoring."),
+					},
+				],
+			},
+		});
+	}
 
 	static gradingOptions = ["points", "gradingMethod"];
 

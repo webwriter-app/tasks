@@ -1,4 +1,3 @@
-import type { MsgFn } from "@lit/localize";
 import { str } from "@lit/localize";
 import SlInput from "@shoelace-style/shoelace/dist/components/input/input.component.js";
 import SlIconButton from "@shoelace-style/shoelace/dist/components/icon-button/icon-button.component.js";
@@ -63,6 +62,8 @@ export class WebwriterText extends WebwriterTask {
 
 		.answer-area {
 			position: relative;
+			/* Reserve the grip's hit area in both modes, clear of the last line of text. */
+			padding-block-end: 1rem;
 
 			&:has(.resize-answer:is(:hover, :focus-visible)) .answer-field {
 				border-block-end-color: var(--ww-theme-accent-1, var(--sl-color-primary-600, Highlight));
@@ -117,12 +118,22 @@ export class WebwriterText extends WebwriterTask {
 			position: absolute;
 			inset-block-end: 0;
 			inset-inline: 0;
-			block-size: 0.5rem;
+			margin-inline: auto;
+			inline-size: min(100%, 5rem);
+			block-size: max(24px, 1.5rem);
 			padding: 0;
 			border: 0;
 			background: none;
 			cursor: ns-resize;
 			touch-action: none;
+
+			&::after {
+				content: "";
+				display: block;
+				inline-size: 2rem;
+				margin-inline: auto;
+				border-block-end: 2px solid var(--sl-color-neutral-500, GrayText);
+			}
 		}
 
 		.feedback {
@@ -255,46 +266,48 @@ export class WebwriterText extends WebwriterTask {
 		"sl-icon-button": SlIconButton,
 	};
 
-	static options = {
-		...WebwriterTask.options,
-		placeholder: { type: "string", label: (widget: { msg: MsgFn }) => widget.msg("Placeholder") },
-		allowReaderResize: { type: "boolean", label: (widget: { msg: MsgFn }) => widget.msg("Allow readers to resize") },
-		minWords: { type: Number, min: 0, step: 1, label: (widget: { msg: MsgFn }) => widget.msg("Minimum words") },
-		maxWords: { type: Number, min: 0, step: 1, label: (widget: { msg: MsgFn }) => widget.msg("Maximum words") },
-		minCharacters: { type: Number, min: 0, step: 1, label: (widget: { msg: MsgFn }) => widget.msg("Minimum characters") },
-		maxCharacters: { type: Number, min: 0, step: 1, label: (widget: { msg: MsgFn }) => widget.msg("Maximum characters") },
-		showWordCount: { type: "boolean", label: (widget: { msg: MsgFn }) => widget.msg("Show word count") },
-		gradingMethod: {
-			type: "select",
-			attribute: "grading-method",
-			label: (widget: { msg: MsgFn }) => widget.msg("Grading Method"),
-			options: [
-				{
-					value: "exact",
-					label: (widget: { msg: MsgFn }) => widget.msg("Match answer key"),
-					description: (widget: { msg: MsgFn }) => widget.msg("Full credit when the answer matches an accepted solution."),
-				},
-				{
-					value: "completion",
-					label: (widget: { msg: MsgFn }) => widget.msg("Completion credit"),
-				description: (widget: { msg: MsgFn }) => widget.msg("Full credit when the response meets the answer limits."),
-				},
-				selfAssessmentOption,
-				{
-					value: "ungraded",
-					label: (widget: { msg: MsgFn }) => widget.msg("Ungraded"),
-					description: (widget: { msg: MsgFn }) => widget.msg("Responses are recorded without scoring."),
-				},
-			],
-		},
-		...textToleranceOptions,
-		useRegex: { type: "boolean", label: (widget: { msg: MsgFn }) => widget.msg("Advanced: Match as regular expression") },
-	};
+	get #optionDefinitions() {
+		return {
+			...super.options,
+			placeholder: { type: "text" as const, label: this.msg("Placeholder") },
+			allowReaderResize: { type: "checkbox" as const, label: this.msg("Allow readers to resize") },
+			minWords: { type: "number" as const, min: 0, step: 1, label: this.msg("Minimum words") },
+			maxWords: { type: "number" as const, min: 0, step: 1, label: this.msg("Maximum words") },
+			minCharacters: { type: "number" as const, min: 0, step: 1, label: this.msg("Minimum characters") },
+			maxCharacters: { type: "number" as const, min: 0, step: 1, label: this.msg("Maximum characters") },
+			showWordCount: { type: "checkbox" as const, label: this.msg("Show word count") },
+			gradingMethod: {
+				type: "select" as const,
+				attribute: "grading-method",
+				label: this.msg("Grading Method"),
+				options: [
+					{
+						value: "exact",
+						label: this.msg("Match answer key"),
+						description: this.msg("Full credit when the answer matches an accepted solution."),
+					},
+					{
+						value: "completion",
+						label: this.msg("Completion credit"),
+					description: this.msg("Full credit when the response meets the answer limits."),
+					},
+					selfAssessmentOption(this.msg),
+					{
+						value: "ungraded",
+						label: this.msg("Ungraded"),
+						description: this.msg("Responses are recorded without scoring."),
+					},
+				],
+			},
+			...textToleranceOptions(this.msg),
+			useRegex: { type: "checkbox" as const, label: this.msg("Advanced: Match as regular expression") },
+		};
+	}
 
 	static gradingOptions = ["points", "gradingMethod"];
 
 	get options() {
-		return this.declarationsWithout("options", this.openEnded ? toleranceOptions : []);
+		return this.visibleOptions(this.#optionDefinitions, this.openEnded ? toleranceOptions : []);
 	}
 
 	/** Visible lines of the answer field, 1 to 50 (default 1). Use 4 or more for written responses. */
@@ -566,8 +579,8 @@ export class WebwriterText extends WebwriterTask {
 		return close ? this.msg("Almost. Check the spelling.") : undefined;
 	}
 
-	override focus() {
-		this.input?.focus();
+	override focus(options?: FocusOptions) {
+		this.input?.focus(options);
 	}
 
 	checkValidity(): boolean {
@@ -758,8 +771,8 @@ export class WebwriterText extends WebwriterTask {
 					minlength=${!this.editing && minCharacters ? minCharacters : nothing}
 					maxlength=${!this.editing && maxCharacters ? maxCharacters : nothing}
 					aria-label=${this.editing ? this.openEnded ? this.msg("Model answer") : this.msg("Solution") : this.msg("Answer")}
-					aria-describedby=${showCounts ? "answer-helper text-answer-count" : "answer-helper"}
-					aria-invalid=${!this.editing && this.currentAnswer && this.answerLengthIssue ? "true" : nothing}
+					aria-describedby=${this.answerDescription(showCounts ? "answer-helper text-answer-count" : "answer-helper")}
+					aria-invalid=${this.missingAnswer || (!this.editing && this.currentAnswer && this.answerLengthIssue) ? "true" : nothing}
 					?disabled=${disabled}
 					@input=${(event: Event) => {
 						if (!this.editing) this.value = (event.currentTarget as HTMLTextAreaElement).value;

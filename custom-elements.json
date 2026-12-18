@@ -139,6 +139,15 @@
           "members": [
             {
               "kind": "field",
+              "name": "options",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "WebwriterTask",
+                "module": "src/components/webwriter-task.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "gradingMethod",
               "type": {
                 "text": "\"partial\" | \"pass-fail\" | \"self-assess\" | \"ungraded\""
@@ -292,19 +301,6 @@
               "deprecated": "Author a webwriter-quiz-feedback child in the feedback slot.",
               "attribute": "feedback",
               "reflects": true,
-              "inheritedFrom": {
-                "name": "WebwriterTask",
-                "module": "src/components/webwriter-task.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "signals",
-              "type": {
-                "text": "object"
-              },
-              "default": "{ score: computed(() => this.#scoreSignal.get()), complete: computed(() => this.#completeSignal.get()), }",
-              "description": "The published signals that `static signals` declares.",
               "inheritedFrom": {
                 "name": "WebwriterTask",
                 "module": "src/components/webwriter-task.ts"
@@ -540,7 +536,7 @@
           "members": [
             {
               "kind": "field",
-              "name": "selectionStates",
+              "name": "editorStates",
               "readonly": true,
               "inheritedFrom": {
                 "name": "ChoiceGridHeader",
@@ -646,11 +642,7 @@
             {
               "kind": "field",
               "name": "options",
-              "type": {
-                "text": "Record<string, Declared<OptionDeclaration>>"
-              },
-              "static": true,
-              "default": "{ feedbackSelected: { type: \"string\", label: (widget: { msg: MsgFn }) => widget.msg(\"Feedback if selected\") }, feedbackNotSelected: { type: \"string\", label: (widget: { msg: MsgFn }) => widget.msg(\"Feedback if not selected\") }, }"
+              "readonly": true
             },
             {
               "kind": "field",
@@ -759,7 +751,7 @@
           "members": [
             {
               "kind": "field",
-              "name": "selectionStates",
+              "name": "editorStates",
               "readonly": true,
               "inheritedFrom": {
                 "name": "ChoiceGridHeader",
@@ -888,21 +880,21 @@
           "members": [
             {
               "kind": "field",
-              "name": "convertFrom",
+              "name": "conversions",
               "type": {
                 "text": "object"
               },
               "static": true,
-              "default": "{ ul: \"loadList\", ol: \"loadList\" }"
+              "default": "{ ul: { from: \"loadList\", to: \"toList\" }, ol: { from: \"loadList\" }, }"
             },
             {
               "kind": "field",
-              "name": "convertTo",
-              "type": {
-                "text": "object"
-              },
-              "static": true,
-              "default": "{ ul: \"toList\" }"
+              "name": "options",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "WebwriterTask",
+                "module": "src/components/webwriter-task.ts"
+              }
             },
             {
               "kind": "field",
@@ -1120,19 +1112,6 @@
               "deprecated": "Author a webwriter-quiz-feedback child in the feedback slot.",
               "attribute": "feedback",
               "reflects": true,
-              "inheritedFrom": {
-                "name": "WebwriterTask",
-                "module": "src/components/webwriter-task.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "signals",
-              "type": {
-                "text": "object"
-              },
-              "default": "{ score: computed(() => this.#scoreSignal.get()), complete: computed(() => this.#completeSignal.get()), }",
-              "description": "The published signals that `static signals` declares.",
               "inheritedFrom": {
                 "name": "WebwriterTask",
                 "module": "src/components/webwriter-task.ts"
@@ -1397,6 +1376,15 @@
             },
             {
               "kind": "field",
+              "name": "options",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "WebwriterTask",
+                "module": "src/components/webwriter-task.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "transcript",
               "type": {
                 "text": "string"
@@ -1583,19 +1571,6 @@
               "deprecated": "Author a webwriter-quiz-feedback child in the feedback slot.",
               "attribute": "feedback",
               "reflects": true,
-              "inheritedFrom": {
-                "name": "WebwriterTask",
-                "module": "src/components/webwriter-task.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "signals",
-              "type": {
-                "text": "object"
-              },
-              "default": "{ score: computed(() => this.#scoreSignal.get()), complete: computed(() => this.#completeSignal.get()), }",
-              "description": "The published signals that `static signals` declares.",
               "inheritedFrom": {
                 "name": "WebwriterTask",
                 "module": "src/components/webwriter-task.ts"
@@ -1899,6 +1874,15 @@
           "members": [
             {
               "kind": "field",
+              "name": "options",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "WebwriterTask",
+                "module": "src/components/webwriter-task.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "backgroundSrc",
               "type": {
                 "text": "string"
@@ -2084,19 +2068,6 @@
               "deprecated": "Author a webwriter-quiz-feedback child in the feedback slot.",
               "attribute": "feedback",
               "reflects": true,
-              "inheritedFrom": {
-                "name": "WebwriterTask",
-                "module": "src/components/webwriter-task.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "signals",
-              "type": {
-                "text": "object"
-              },
-              "default": "{ score: computed(() => this.#scoreSignal.get()), complete: computed(() => this.#completeSignal.get()), }",
-              "description": "The published signals that `static signals` declares.",
               "inheritedFrom": {
                 "name": "WebwriterTask",
                 "module": "src/components/webwriter-task.ts"
@@ -2350,15 +2321,6 @@
           "members": [
             {
               "kind": "field",
-              "name": "options",
-              "type": {
-                "text": "Record<string, Declared<OptionDeclaration>>"
-              },
-              "static": true,
-              "default": "{ placeholder: { type: \"string\", label: (widget: { msg: MsgFn }) => widget.msg(\"Placeholder\") }, }"
-            },
-            {
-              "kind": "field",
               "name": "placeholder",
               "type": {
                 "text": "string"
@@ -2493,6 +2455,15 @@
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "options",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "WebwriterTask",
+                "module": "src/components/webwriter-task.ts"
+              }
+            },
             {
               "kind": "field",
               "name": "mode",
@@ -2786,19 +2757,6 @@
               "deprecated": "Author a webwriter-quiz-feedback child in the feedback slot.",
               "attribute": "feedback",
               "reflects": true,
-              "inheritedFrom": {
-                "name": "WebwriterTask",
-                "module": "src/components/webwriter-task.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "signals",
-              "type": {
-                "text": "object"
-              },
-              "default": "{ score: computed(() => this.#scoreSignal.get()), complete: computed(() => this.#completeSignal.get()), }",
-              "description": "The published signals that `static signals` declares.",
               "inheritedFrom": {
                 "name": "WebwriterTask",
                 "module": "src/components/webwriter-task.ts"
@@ -3217,7 +3175,7 @@
           "members": [
             {
               "kind": "field",
-              "name": "selectionStates",
+              "name": "editorStates",
               "readonly": true
             },
             {
@@ -3347,7 +3305,7 @@
             },
             {
               "kind": "field",
-              "name": "selectionStates",
+              "name": "editorStates",
               "readonly": true
             },
             {
@@ -3550,6 +3508,15 @@
             },
             {
               "kind": "field",
+              "name": "options",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "WebwriterTask",
+                "module": "src/components/webwriter-task.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "src",
               "type": {
                 "text": "string"
@@ -3678,19 +3645,6 @@
               "deprecated": "Author a webwriter-quiz-feedback child in the feedback slot.",
               "attribute": "feedback",
               "reflects": true,
-              "inheritedFrom": {
-                "name": "WebwriterTask",
-                "module": "src/components/webwriter-task.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "signals",
-              "type": {
-                "text": "object"
-              },
-              "default": "{ score: computed(() => this.#scoreSignal.get()), complete: computed(() => this.#completeSignal.get()), }",
-              "description": "The published signals that `static signals` declares.",
               "inheritedFrom": {
                 "name": "WebwriterTask",
                 "module": "src/components/webwriter-task.ts"
@@ -4007,6 +3961,15 @@
             },
             {
               "kind": "field",
+              "name": "options",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "WebwriterTask",
+                "module": "src/components/webwriter-task.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "src",
               "type": {
                 "text": "string"
@@ -4254,19 +4217,6 @@
               "deprecated": "Author a webwriter-quiz-feedback child in the feedback slot.",
               "attribute": "feedback",
               "reflects": true,
-              "inheritedFrom": {
-                "name": "WebwriterTask",
-                "module": "src/components/webwriter-task.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "signals",
-              "type": {
-                "text": "object"
-              },
-              "default": "{ score: computed(() => this.#scoreSignal.get()), complete: computed(() => this.#completeSignal.get()), }",
-              "description": "The published signals that `static signals` declares.",
               "inheritedFrom": {
                 "name": "WebwriterTask",
                 "module": "src/components/webwriter-task.ts"
@@ -4542,6 +4492,15 @@
           "members": [
             {
               "kind": "field",
+              "name": "options",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "WebwriterTask",
+                "module": "src/components/webwriter-task.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "gradingMethod",
               "type": {
                 "text": "\"pass-fail\" | \"partial\" | \"self-assess\" | \"ungraded\""
@@ -4686,19 +4645,6 @@
               "deprecated": "Author a webwriter-quiz-feedback child in the feedback slot.",
               "attribute": "feedback",
               "reflects": true,
-              "inheritedFrom": {
-                "name": "WebwriterTask",
-                "module": "src/components/webwriter-task.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "signals",
-              "type": {
-                "text": "object"
-              },
-              "default": "{ score: computed(() => this.#scoreSignal.get()), complete: computed(() => this.#completeSignal.get()), }",
-              "description": "The published signals that `static signals` declares.",
               "inheritedFrom": {
                 "name": "WebwriterTask",
                 "module": "src/components/webwriter-task.ts"
@@ -4917,6 +4863,15 @@
           "description": "A number task: learners type a number (`mode=\"input\"`, the default), set a slider (`slider`), or enter a date\nor time (`datetime`). Put the correct number in `solution`, or the date or time in `datetime-solution`;\n`tolerance` and `partial-range` give credit for nearby numbers. It needs only the prompt as content.",
           "name": "WebwriterNumeric",
           "members": [
+            {
+              "kind": "field",
+              "name": "options",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "WebwriterTask",
+                "module": "src/components/webwriter-task.ts"
+              }
+            },
             {
               "kind": "field",
               "name": "mode",
@@ -5160,19 +5115,6 @@
               "deprecated": "Author a webwriter-quiz-feedback child in the feedback slot.",
               "attribute": "feedback",
               "reflects": true,
-              "inheritedFrom": {
-                "name": "WebwriterTask",
-                "module": "src/components/webwriter-task.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "signals",
-              "type": {
-                "text": "object"
-              },
-              "default": "{ score: computed(() => this.#scoreSignal.get()), complete: computed(() => this.#completeSignal.get()), }",
-              "description": "The published signals that `static signals` declares.",
               "inheritedFrom": {
                 "name": "WebwriterTask",
                 "module": "src/components/webwriter-task.ts"
@@ -5602,12 +5544,21 @@
             },
             {
               "kind": "field",
-              "name": "convertTo",
+              "name": "conversions",
               "type": {
                 "text": "object"
               },
               "static": true,
-              "default": "{ ol: \"toList\" }"
+              "default": "{ ol: { to: \"toList\" } }"
+            },
+            {
+              "kind": "field",
+              "name": "options",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "WebwriterTask",
+                "module": "src/components/webwriter-task.ts"
+              }
             },
             {
               "kind": "field",
@@ -5775,19 +5726,6 @@
               "deprecated": "Author a webwriter-quiz-feedback child in the feedback slot.",
               "attribute": "feedback",
               "reflects": true,
-              "inheritedFrom": {
-                "name": "WebwriterTask",
-                "module": "src/components/webwriter-task.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "signals",
-              "type": {
-                "text": "object"
-              },
-              "default": "{ score: computed(() => this.#scoreSignal.get()), complete: computed(() => this.#completeSignal.get()), }",
-              "description": "The published signals that `static signals` declares.",
               "inheritedFrom": {
                 "name": "WebwriterTask",
                 "module": "src/components/webwriter-task.ts"
@@ -6179,6 +6117,15 @@
           "members": [
             {
               "kind": "field",
+              "name": "options",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "WebwriterTask",
+                "module": "src/components/webwriter-task.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "gradingMethod",
               "type": {
                 "text": "\"partial\" | \"pass-fail\" | \"self-assess\" | \"ungraded\""
@@ -6323,19 +6270,6 @@
               "deprecated": "Author a webwriter-quiz-feedback child in the feedback slot.",
               "attribute": "feedback",
               "reflects": true,
-              "inheritedFrom": {
-                "name": "WebwriterTask",
-                "module": "src/components/webwriter-task.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "signals",
-              "type": {
-                "text": "object"
-              },
-              "default": "{ score: computed(() => this.#scoreSignal.get()), complete: computed(() => this.#completeSignal.get()), }",
-              "description": "The published signals that `static signals` declares.",
               "inheritedFrom": {
                 "name": "WebwriterTask",
                 "module": "src/components/webwriter-task.ts"
@@ -6702,30 +6636,8 @@
           "members": [
             {
               "kind": "field",
-              "name": "convertFrom",
-              "type": {
-                "text": "object"
-              },
-              "static": true,
-              "default": "{ \".gift\": \"importGift\" }"
-            },
-            {
-              "kind": "field",
-              "name": "convertTo",
-              "type": {
-                "text": "object"
-              },
-              "static": true,
-              "default": "{ \".gift\": \"exportGift\" }"
-            },
-            {
-              "kind": "field",
               "name": "options",
-              "type": {
-                "text": "Record<string, Declared<OptionDeclaration>>"
-              },
-              "static": true,
-              "default": "{ detailedFeedback: { type: \"boolean\", label: (widget: { msg: MsgFn }) => widget.msg(\"Show detailed feedback\") }, confirmSubmit: { type: \"boolean\", label: (widget: { msg: MsgFn }) => widget.msg(\"Require confirmation before submitting\") }, confirmReset: { type: \"boolean\", label: (widget: { msg: MsgFn }) => widget.msg(\"Require confirmation before resetting\") }, hideTaskTitle: { type: \"boolean\", label: (widget: { msg: MsgFn }) => widget.msg(\"Hide task labels\") }, hidePoints: { type: \"boolean\", label: (widget: { msg: MsgFn }) => widget.msg(\"Hide points\") }, }"
+              "readonly": true
             },
             {
               "kind": "field",
@@ -6781,15 +6693,6 @@
               "description": "Hides the points of each task of this quiz and the total score with its percentage; learners still see how\nmany tasks they got right.",
               "attribute": "hide-points",
               "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "signals",
-              "type": {
-                "text": "object"
-              },
-              "default": "{ score: computed(() => this.#score.get()), complete: computed(() => this.#complete.get()), }",
-              "description": "The published signals that `static signals` declares."
             },
             {
               "kind": "field",
@@ -6907,6 +6810,15 @@
           "description": "A speaking task: learners record a spoken answer. With `transcript`, browser speech recognition compares their\nwords with it (not every browser supports it). For free speaking, use `grading-method=\"self-assess\"` with a\n`rubric`, or `\"ungraded\"`. It needs only the prompt as content.",
           "name": "WebwriterSpeech",
           "members": [
+            {
+              "kind": "field",
+              "name": "options",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "WebwriterTask",
+                "module": "src/components/webwriter-task.ts"
+              }
+            },
             {
               "kind": "field",
               "name": "speechLanguage",
@@ -7100,19 +7012,6 @@
               "deprecated": "Author a webwriter-quiz-feedback child in the feedback slot.",
               "attribute": "feedback",
               "reflects": true,
-              "inheritedFrom": {
-                "name": "WebwriterTask",
-                "module": "src/components/webwriter-task.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "signals",
-              "type": {
-                "text": "object"
-              },
-              "default": "{ score: computed(() => this.#scoreSignal.get()), complete: computed(() => this.#completeSignal.get()), }",
-              "description": "The published signals that `static signals` declares.",
               "inheritedFrom": {
                 "name": "WebwriterTask",
                 "module": "src/components/webwriter-task.ts"
@@ -7386,6 +7285,15 @@
           "members": [
             {
               "kind": "field",
+              "name": "options",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "WebwriterTask",
+                "module": "src/components/webwriter-task.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "rows",
               "type": {
                 "text": "number | undefined"
@@ -7558,7 +7466,16 @@
             },
             {
               "kind": "method",
-              "name": "focus"
+              "name": "focus",
+              "parameters": [
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "FocusOptions"
+                  }
+                }
+              ]
             },
             {
               "kind": "method",
@@ -7689,19 +7606,6 @@
               "deprecated": "Author a webwriter-quiz-feedback child in the feedback slot.",
               "attribute": "feedback",
               "reflects": true,
-              "inheritedFrom": {
-                "name": "WebwriterTask",
-                "module": "src/components/webwriter-task.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "signals",
-              "type": {
-                "text": "object"
-              },
-              "default": "{ score: computed(() => this.#scoreSignal.get()), complete: computed(() => this.#completeSignal.get()), }",
-              "description": "The published signals that `static signals` declares.",
               "inheritedFrom": {
                 "name": "WebwriterTask",
                 "module": "src/components/webwriter-task.ts"
@@ -8055,6 +7959,15 @@
           "members": [
             {
               "kind": "field",
+              "name": "options",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "WebwriterTask",
+                "module": "src/components/webwriter-task.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "gradingMethod",
               "type": {
                 "text": "TrueFalseGradingMethod"
@@ -8183,19 +8096,6 @@
               "deprecated": "Author a webwriter-quiz-feedback child in the feedback slot.",
               "attribute": "feedback",
               "reflects": true,
-              "inheritedFrom": {
-                "name": "WebwriterTask",
-                "module": "src/components/webwriter-task.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "signals",
-              "type": {
-                "text": "object"
-              },
-              "default": "{ score: computed(() => this.#scoreSignal.get()), complete: computed(() => this.#completeSignal.get()), }",
-              "description": "The published signals that `static signals` declares.",
               "inheritedFrom": {
                 "name": "WebwriterTask",
                 "module": "src/components/webwriter-task.ts"

@@ -1,3 +1,4 @@
+import { widgetInternals } from "@webwriter/widget";
 import { css, type ReactiveController, type ReactiveControllerHost } from "lit";
 
 /**
@@ -43,7 +44,7 @@ export const editOnlyStyles = css`
 
 /**
  * The states a card shows its edit controls by. The editor sets `ww-element-selected` on the
- * states while it selects the card (see `selectionStates`); this controller sets
+ * states while it selects the card (see `editorStates`); this controller sets
  * `selection-within` while the document selection is in the card's content, such as the caret in
  * its prompt. Hover and focus inside the card need no state: CSS sees them on the host.
  */
@@ -53,7 +54,7 @@ export class CardActivity implements ReactiveController {
 
 	constructor(host: ReactiveControllerHost & HTMLElement) {
 		this.#host = host;
-		this.#internals = host.attachInternals();
+		this.#internals = widgetInternals(host);
 		host.addController(this);
 	}
 

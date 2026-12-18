@@ -1,4 +1,3 @@
-import type { MsgFn } from "@lit/localize";
 import { str } from "@lit/localize";
 import type SlSwitch from "@shoelace-style/shoelace/dist/components/switch/switch.component.js";
 import { transaction } from "@webwriter/widget/transaction";
@@ -15,7 +14,6 @@ import { createChoiceItem, withMinimumChoiceItems } from "../components/choice-i
 import { encryptedProperty, encryptPlaintextAttributes } from "../components/encrypted-property";
 import { messageFor } from "../components/localization";
 import { QuizItems } from "../components/quiz-items";
-import { WebwriterTask } from "../components/webwriter-task";
 import TrueFalseIcon from "../icons/true-false.svg";
 import { registerQuizType } from "../model/quiz-api";
 import { scoreAllOrNothing, scoreOptionAccuracy, scorePenalizedSelection } from "../model/scoring";
@@ -214,56 +212,55 @@ export class WebwriterChoice extends ChoiceGridTask {
 		...ChoiceGridTask.scopedElements,
 	};
 
-	static actions = {
-		...WebwriterTask.actions,
-		addOption: { label: (widget: { msg: MsgFn }) => widget.msg("Add Option") },
+	static conversions = {
+		ul: { from: "loadList", to: "toList" },
+		ol: { from: "loadList" },
 	};
-
-	static convertFrom = { ul: "loadList", ol: "loadList" };
-	static convertTo = { ul: "toList" };
-
-	static options = {
-		...WebwriterTask.options,
-		"mode": {
-			type: "select",
-			options: [
-				{ value: "single", label: (widget: { msg: MsgFn }) => widget.msg("Single choice", { id: "s9daa676c05ab2a68" }) },
-				{ value: "multiple", label: (widget: { msg: MsgFn }) => widget.msg("Multiple Choice") },
-				{ value: "true-false", label: (widget: { msg: MsgFn }) => widget.msg("True/False") },
-			],
-			label: (widget: { msg: MsgFn }) => widget.msg("Mode"),
-		},
-		randomizeOrder: { type: "boolean", label: (widget: { msg: MsgFn }) => widget.msg("Randomize Order") },
-		gradingMethod: {
-			type: "select",
-			options: [
-				{
-					value: "pass-fail",
-					label: (widget: { msg: MsgFn }) => widget.msg("All or nothing"),
-					description: (widget: { msg: MsgFn }) => widget.msg("Full credit only if every right option and no wrong option is selected."),
-				},
-				{
-					value: "partial",
-					label: (widget: { msg: MsgFn }) => widget.msg("Partial (penalize wrong)"),
-					description: (widget: { msg: MsgFn }) => widget.msg("Right selections add credit; wrong selections subtract from it (min. 0)."),
-				},
-				selfAssessmentOption,
-				{
-					value: "ungraded",
-					label: (widget: { msg: MsgFn }) => widget.msg("Ungraded"),
-					description: (widget: { msg: MsgFn }) => widget.msg("Responses are recorded without scoring."),
-				},
-			],
-			label: (widget: { msg: MsgFn }) => widget.msg("Grading Method"),
-		},
-	};
+	get #optionDefinitions() {
+		return {
+			...super.options,
+			"mode": {
+				type: "select" as const,
+				options: [
+					{ value: "single", label: this.msg("Single choice", { id: "s9daa676c05ab2a68" }) },
+					{ value: "multiple", label: this.msg("Multiple Choice") },
+					{ value: "true-false", label: this.msg("True/False") },
+				],
+				label: this.msg("Mode"),
+			},
+			randomizeOrder: { type: "checkbox" as const, label: this.msg("Randomize Order") },
+			gradingMethod: {
+				type: "select" as const,
+				options: [
+					{
+						value: "pass-fail",
+						label: this.msg("All or nothing"),
+						description: this.msg("Full credit only if every right option and no wrong option is selected."),
+					},
+					{
+						value: "partial",
+						label: this.msg("Partial (penalize wrong)"),
+						description: this.msg("Right selections add credit; wrong selections subtract from it (min. 0)."),
+					},
+					selfAssessmentOption(this.msg),
+					{
+						value: "ungraded",
+						label: this.msg("Ungraded"),
+						description: this.msg("Responses are recorded without scoring."),
+					},
+				],
+				label: this.msg("Grading Method"),
+			},
+			addOption: { type: "button" as const, label: this.msg("Add Option") },
+		};
+	}
 
 	static gradingOptions = ["points", "gradingMethod"];
 
 	get options() {
 		if (this.grid) return this.gridOptions();
-		const omitted = this.mode === "true-false" ? ["randomizeOrder"] : ["mode"];
-		const base = this.declarationsWithout("options", omitted) as Record<string, any>;
+		const omitted = this.mode === "true-false" ? ["randomizeOrder", "addOption"] : ["mode"];
+		const base = this.visibleOptions(this.#optionDefinitions, omitted) as Record<string, any>;
 		if (this.mode !== "multiple") {
 			base.gradingMethod = {
 				type: "select",
@@ -275,16 +272,11 @@ export class WebwriterChoice extends ChoiceGridTask {
 						description: this.msg("Full credit for selecting the correct option."),
 					},
 					...base.gradingMethod.options.filter(({ value }: { value: string }) =>
-						value === "ungraded" || value === selfAssessmentOption.value),
+						value === "ungraded" || value === "self-assess"),
 				],
 			};
 		}
 		return base;
-	}
-
-	get actions() {
-		if (this.grid) return this.declarationsWithout("actions", [], ChoiceGridTask.gridActions);
-		return this.declarationsWithout("actions", this.mode === "true-false" ? ["addOption"] : []);
 	}
 
 	protected get canAddOption() {
@@ -578,7 +570,7 @@ export class WebwriterChoice extends ChoiceGridTask {
 	protected renderAnswer() {
 		if (this.grid) return this.renderGridAnswer();
 		if (this.mode === "true-false") {
-			return html`${this.HelperRow(this.Helper())}<div class="tf-choices" role="radiogroup">
+			return html`${this.HelperRow(this.Helper())}<div class="tf-choices" role="radiogroup" aria-invalid=${this.missingAnswer ? "true" : nothing} aria-describedby=${this.missingAnswer ? "answer-warning" : nothing}>
 				${this.TrueFalseChoice("true", this.msg("True"), CheckIcon)}
 				${this.TrueFalseChoice("false", this.msg("False"), XIcon)}
 			</div>`;

@@ -1,4 +1,3 @@
-import type { MsgFn } from "@lit/localize";
 import { str } from "@lit/localize";
 import SlIconButton from "@shoelace-style/shoelace/dist/components/icon-button/icon-button.component.js";
 import CircleIcon from "@tabler/icons/outline/circle.svg";
@@ -206,7 +205,7 @@ export class WebwriterImage extends WebwriterTask {
 			border: 1px dashed var(--sl-color-neutral-300);
 			border-radius: var(--sl-border-radius-medium);
 			background: var(--sl-color-neutral-50);
-			color: var(--sl-color-neutral-500);
+			color: var(--sl-color-neutral-700);
 			font-size: var(--sl-font-size-small);
 			text-align: center;
 		}
@@ -633,31 +632,33 @@ export class WebwriterImage extends WebwriterTask {
 		return createImageTask(doc);
 	}
 
-	static options = {
-		...WebwriterTask.options,
-		gradingMethod: {
-			type: "select",
-			label: (widget: { msg: MsgFn }) => widget.msg("Grading Method"),
-			options: [
-				{
-					value: "pass-fail",
-					label: (widget: { msg: MsgFn }) => widget.msg("All or nothing"),
-					description: (widget: { msg: MsgFn }) => widget.msg("Full credit only if every marker matches with no wrong pins."),
-				},
-				{
-					value: "partial",
-					label: (widget: { msg: MsgFn }) => widget.msg("Per marker"),
-					description: (widget: { msg: MsgFn }) => widget.msg("Credit per matched marker, subtracting extra wrong pins."),
-				},
-				selfAssessmentOption,
-				{
-					value: "ungraded",
-					label: (widget: { msg: MsgFn }) => widget.msg("Ungraded"),
-					description: (widget: { msg: MsgFn }) => widget.msg("Responses are recorded without scoring."),
-				},
-			],
-		},
-	};
+	get options() {
+		return this.visibleOptions({
+			...super.options,
+			gradingMethod: {
+				type: "select",
+				label: this.msg("Grading Method"),
+				options: [
+					{
+						value: "pass-fail",
+						label: this.msg("All or nothing"),
+						description: this.msg("Full credit only if every marker matches with no wrong pins."),
+					},
+					{
+						value: "partial",
+						label: this.msg("Per marker"),
+						description: this.msg("Credit per matched marker, subtracting extra wrong pins."),
+					},
+					selfAssessmentOption(this.msg),
+					{
+						value: "ungraded",
+						label: this.msg("Ungraded"),
+						description: this.msg("Responses are recorded without scoring."),
+					},
+				],
+			},
+		});
+	}
 
 	static gradingOptions = ["points", "gradingMethod"];
 
@@ -1386,7 +1387,7 @@ export class WebwriterImage extends WebwriterTask {
 										type="button"
 										class="marker-center"
 										data-marker-id=${m.id}
-										aria-label=${this.isPlacementTask ? this.msg("Edit zone") : label ? this.msg("Edit label pin") : this.msg("Edit hotspot")}
+										aria-label="${idx + 1} ${this.isPlacementTask ? this.msg("Edit zone") : label ? this.msg("Edit label pin") : this.msg("Edit hotspot")}"
 										@click=${(e: MouseEvent) => this.handleMarkerCenterClick(e, m.id)}
 									>${idx + 1}</button>
 									${rectangle ? this.markerEdges(m) : nothing}

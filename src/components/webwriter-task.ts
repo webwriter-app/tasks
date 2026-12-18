@@ -15,7 +15,7 @@ import {
 import {
 	readWidgetOption,
 	validWidgetOptionValue,
-	widgetDeclarations,
+	widgetControls,
 	widgetOptionAttributeValue,
 	type WidgetOptionState,
 	type WidgetOptionValue,
@@ -52,18 +52,18 @@ import {
 import { HintPopup } from "./hint-popup";
 import { CardActivity, editOnlyStyles } from "./card-activity";
 import { FeedbackPopover, feedbackStyles } from "./feedback-popover";
-import { RubricPopover, rubricStyles, selfAssessmentOption } from "./rubric-popover";
+import { RubricPopover, rubricStyles } from "./rubric-popover";
 import { TopLayerPopup, topLayerStyles } from "./top-layer";
 import { gridLayoutChange, gridLayoutTarget, isGridLayout } from "./grid-layout";
 import { QuizElement } from "./localization";
 
 const taskResultsTag = "webwriter-quiz-results";
 
-export const textToleranceOptions = {
-	ignoreCase: { type: "boolean" as const, label: (widget: { msg: MsgFn }) => widget.msg("Ignore capitalization") },
-	ignorePunctuation: { type: "boolean" as const, label: (widget: { msg: MsgFn }) => widget.msg("Ignore punctuation & accents") },
-	allowTypos: { type: "boolean" as const, label: (widget: { msg: MsgFn }) => widget.msg("Ignore minor typos") },
-};
+export const textToleranceOptions = (msg: MsgFn) => ({
+	ignoreCase: { type: "checkbox" as const, label: msg("Ignore capitalization") },
+	ignorePunctuation: { type: "checkbox" as const, label: msg("Ignore punctuation & accents") },
+	allowTypos: { type: "checkbox" as const, label: msg("Ignore minor typos") },
+});
 
 /**
  * Base class for a task. Put the prompt in the named slot and implement the answer UI.
@@ -660,6 +660,9 @@ export abstract class WebwriterTask extends QuizElement implements QuizTaskEleme
 			margin-inline-start: auto;
 			min-inline-size: 0;
 			max-inline-size: 100%;
+			overflow-x: auto;
+			padding-block: var(--sl-spacing-2x-small);
+			margin-block: calc(-1 * var(--sl-spacing-2x-small));
 			white-space: nowrap;
 		}
 
@@ -676,14 +679,6 @@ export abstract class WebwriterTask extends QuizElement implements QuizTaskEleme
 
 		@container (inline-size < 22rem) {
 			.task-helper { gap: var(--sl-spacing-2x-small); }
-		}
-
-		@container (inline-size < 18rem) {
-			.task-helper-switches {
-				overflow-x: auto;
-				padding-block: var(--sl-spacing-2x-small);
-				margin-block: calc(-1 * var(--sl-spacing-2x-small));
-			}
 		}
 
 		@media print {
@@ -772,33 +767,17 @@ export abstract class WebwriterTask extends QuizElement implements QuizTaskEleme
 		"sl-switch": SlSwitch,
 	};
 
-	static actions = {};
 
-	static signals = {
-		/** Share of the points reached, 0 to 1; 0 until submitted and when ungraded. */
-		score: {
-			shape: "number",
-			label: { _: "Score" },
-		},
-		/** Whether the task was submitted. */
-		complete: {
-			shape: "boolean",
-			label: { _: "Submitted" },
-		},
-	};
-
-	static options = {
-		label: {
-			type: "string" as const,
-			label: (widget: { msg: MsgFn }) => widget.msg("Task label"),
-			placeholder: (widget: WebwriterTask) => widget.defaultLabel,
-		},
-		points: { type: Number, min: 0, label: (widget: { msg: MsgFn }) => widget.msg("Points") },
-		hideScoring: { type: Boolean, label: (widget: { msg: MsgFn }) => widget.msg("Hide scoring") },
-	};
-
-	override get options() {
-		return this.declarationsWithout("options", []);
+	get options() {
+		return this.visibleOptions({
+			label: {
+				type: "text",
+				label: this.msg("Task label"),
+				placeholder: this.defaultLabel,
+			},
+			points: { type: "number", min: 0, label: this.msg("Points") },
+			hideScoring: { type: "checkbox", label: this.msg("Hide scoring") },
+		});
 	}
 
 	/** The options that the points in the top row open: the score and how answers earn it. */
@@ -839,10 +818,19 @@ export abstract class WebwriterTask extends QuizElement implements QuizTaskEleme
 	#scoreSignal = signal(0);
 	#completeSignal = signal(false);
 
-	/** The published signals that `static signals` declares. */
-	signals = {
-		score: computed(() => this.#scoreSignal.get()),
-		complete: computed(() => this.#completeSignal.get()),
+	readonly signals = {
+		/** Share of the points reached, 0 to 1; 0 until submitted and when ungraded. */
+		score: {
+			signal: computed(() => this.#scoreSignal.get()),
+			shape: "number",
+			label: { _: "Score" },
+		},
+		/** Whether the task was submitted. */
+		complete: {
+			signal: computed(() => this.#completeSignal.get()),
+			shape: "boolean",
+			label: { _: "Submitted" },
+		},
 	};
 
 	@state() private accessor score: number | undefined;
@@ -854,7 +842,7 @@ export abstract class WebwriterTask extends QuizElement implements QuizTaskEleme
 	#activity = new CardActivity(this);
 
 	/** @internal The custom states of the card; the editor marks its selection in them. */
-	get selectionStates() {
+	get editorStates() {
 		return this.#activity.states;
 	}
 
@@ -882,7 +870,7 @@ export abstract class WebwriterTask extends QuizElement implements QuizTaskEleme
 	}
 
 	protected get isSelfAssessment() {
-		return (this as { gradingMethod?: string }).gradingMethod === selfAssessmentOption.value;
+		return (this as { gradingMethod?: string }).gradingMethod === "self-assess";
 	}
 
 	/** Whether this task currently opts out of automatic grading. */
@@ -927,10 +915,15 @@ export abstract class WebwriterTask extends QuizElement implements QuizTaskEleme
 		if (first?.localName === "p" && !first.slot) first.slot = "prompt";
 	}
 
+	protected willUpdate(changed: PropertyValues) {
+		super.willUpdate(changed);
+		if (this.requiredWarning && (this.editing || this.checkValidity())) this.requiredWarning = false;
+	}
+
 	protected updated(changed: PropertyValues) {
 		super.updated(changed);
-		if (!this.editing && this.requiredWarning) this.selectionStates.add("task-required-warning");
-		else this.selectionStates.delete("task-required-warning");
+		if (!this.editing && this.requiredWarning) this.editorStates.add("task-required-warning");
+		else if (this.editorStates.delete("task-required-warning")) resultsOf(this)?.requestUpdate();
 		if (changed.has("gradingMethod")) this.refreshDrawer();
 		if (changed.has("rubric")) {
 			this.resetRubric();
@@ -991,6 +984,14 @@ export abstract class WebwriterTask extends QuizElement implements QuizTaskEleme
 	/** @internal */
 	showRequiredWarning(show: boolean) {
 		this.requiredWarning = show;
+	}
+
+	protected get missingAnswer() {
+		return !this.editing && this.requiredWarning;
+	}
+
+	protected answerDescription(ids: string) {
+		return this.missingAnswer ? `${ids} answer-warning` : ids;
 	}
 
 	protected get requiredWarningMessage() {
@@ -1078,7 +1079,7 @@ export abstract class WebwriterTask extends QuizElement implements QuizTaskEleme
 
 	/** The state of an option as the editor's drawer shows it. */
 	private optionState(name: string): WidgetOptionState | undefined {
-		const declarations = widgetDeclarations(this, "options");
+		const declarations = widgetControls(this).fields;
 		return Object.hasOwn(declarations, name) ? readWidgetOption(this, name, declarations[name], this.localize.getLocale()) : undefined;
 	}
 
@@ -1103,11 +1104,11 @@ export abstract class WebwriterTask extends QuizElement implements QuizTaskEleme
 		return names
 			.map(name => this.optionState(name))
 			.filter((option): option is WidgetOptionState => !!option && !option.hidden)
-			.map(option => (option.type === "select" && (option.name === "gradingMethod" || (option.choices?.length ?? 0) <= 5) ? { ...option, control: "radio" as const } : option));
+			.map(option => (option.type === "select" && (option.name === "gradingMethod" || (option.choices?.length ?? 0) <= 5) ? { ...option, type: "radio" as const } : option));
 	}
 
 	protected renderConfigurationField(option: WidgetOptionState, fieldScope = "header-") {
-		if (option.type === "select" && option.control === "radio") {
+		if (option.type === "radio") {
 			const labelId = `widget-${fieldScope}${option.name}`;
 			const locked = Boolean(option.disabled || option.readOnly);
 			return html`<div class="develop-field widget-option-field">
@@ -1160,8 +1161,8 @@ export abstract class WebwriterTask extends QuizElement implements QuizTaskEleme
 		const answers = this.configurationStates(answerOptions);
 		if (labelField === nothing && !grading.length && !answers.length) return html`<span class="header-summary">${content}</span>`;
 		const points = grading.find(option => option.name === "points");
-		const answerFields = answers.filter(option => option.type !== "boolean");
-		const checkboxes = [...grading, ...answers].filter(option => option.type === "boolean");
+		const answerFields = answers.filter(option => option.type !== "checkbox" && option.type !== "switch");
+		const checkboxes = [...grading, ...answers].filter(option => option.type === "checkbox" || option.type === "switch");
 		const configure = this.msg("Configure");
 		return html`<div class="header-editor" ${ref(this.headerEditor)}>
 			<button
@@ -1180,7 +1181,8 @@ export abstract class WebwriterTask extends QuizElement implements QuizTaskEleme
 			</button>
 			<div id="task-configuration" popover="manual" class="top-layer" role="dialog" aria-label=${configure} ${ref(this.headerPanel)}
 				@keydown=${(event: KeyboardEvent) => {
-					if (event.key !== "Enter" || !(event.target instanceof HTMLInputElement) || event.target.type === "checkbox" || event.target.type === "radio") return;
+					if (event.key !== "Enter" || event.isComposing || event.defaultPrevented) return;
+					if (!(event.target instanceof HTMLInputElement) || event.target.type === "checkbox" || event.target.type === "radio") return;
 					// Enter applies the field, as its change event does, and closes the panel. Without its default,
 					// the key does not go on to click the trigger that the focus returns to.
 					event.preventDefault();
@@ -1193,7 +1195,7 @@ export abstract class WebwriterTask extends QuizElement implements QuizTaskEleme
 					${labelField !== nothing || points ? html`<div class="header-fields">
 						${labelField}${points ? this.renderConfigurationField(points) : nothing}
 					</div>` : nothing}
-					${grading.filter(option => option !== points && option.type !== "boolean").map(option => this.renderConfigurationField(option))}
+					${grading.filter(option => option !== points && option.type !== "checkbox" && option.type !== "switch").map(option => this.renderConfigurationField(option))}
 					${answerFields.length ? html`<div class="header-fields answer-fields">
 						${answerFields.map(option => renderWidgetOptionField(option, this.setOption, "header-"))}
 					</div>` : nothing}
@@ -1220,7 +1222,7 @@ export abstract class WebwriterTask extends QuizElement implements QuizTaskEleme
 			${showLabel && graded && showScore ? html`<span aria-hidden="true">·</span>` : nothing}
 			${showScore ? scoreContent : nothing}`;
 		const unanswered = results && !this.editing && this.requiredWarning
-			? html`<span class="badge required-warning"><sl-icon src=${WarningIcon}></sl-icon>${this.msg("Unanswered")}</span>`
+			? html`<span class="badge required-warning" id="answer-warning" role="status"><sl-icon src=${WarningIcon}></sl-icon>${this.msg("Unanswered")}</span>`
 			: nothing;
 
 		return html`<div class="quiz-header">
@@ -1427,7 +1429,7 @@ export abstract class WebwriterTask extends QuizElement implements QuizTaskEleme
 			const value = this.getAttribute(attribute);
 			if (value !== null) next.setAttribute(attribute, value);
 		}
-		if (this.isSelfAssessment) next.setAttribute("grading-method", selfAssessmentOption.value);
+		if (this.isSelfAssessment) next.setAttribute("grading-method", "self-assess");
 		transaction(this, () => this.replaceWith(next));
 	}
 
@@ -1475,7 +1477,7 @@ export abstract class WebwriterTask extends QuizElement implements QuizTaskEleme
 				this.feedbackElement ? undefined : html`<div class="legacy-feedback">${this.feedback}</div>`) : nothing}
 			${!results && submitted ? html`<sl-button size="small" class="retry" @click=${this.retry}>${this.msg("Try again")}</sl-button>` : nothing}
 			${!results && !editing && this.requiredWarning
-				? html`<span class="unanswered" role="status"><sl-icon src=${WarningIcon}></sl-icon>${this.requiredWarningMessage}</span>`
+				? html`<span class="unanswered" id="answer-warning" role="status"><sl-icon src=${WarningIcon}></sl-icon>${this.requiredWarningMessage}</span>`
 				: nothing}
 		</div>`;
 	}
@@ -1584,7 +1586,7 @@ export abstract class WebwriterTask extends QuizElement implements QuizTaskEleme
 	protected renderTolerance() {
 		if (!this.editing) return nothing;
 		const label = this.msg("Tolerance");
-		const fields = this.configurationStates(Object.keys(textToleranceOptions));
+		const fields = this.configurationStates(Object.keys(textToleranceOptions(this.msg)));
 		if (!fields.length) return nothing;
 		return html`<span class="answer-settings edit-only" ${ref(this.toleranceAnchor)} data-ww-capture-selection="false">
 			<button type="button" class="answer-settings-trigger tolerance-trigger" ${ref(this.toleranceTrigger)}
@@ -1598,6 +1600,20 @@ export abstract class WebwriterTask extends QuizElement implements QuizTaskEleme
 		</span>`;
 	}
 
+	// Long translated controls can scroll without changing the learner's card height.
+	private helperSize?: ResizeObserver;
+	private watchHelper = (area?: Element) => {
+		this.helperSize?.disconnect();
+		this.helperSize = undefined;
+		if (!(area instanceof HTMLElement)) return;
+		this.helperSize = new ResizeObserver(() => {
+			if (area.scrollWidth > area.clientWidth) area.tabIndex = 0;
+			else area.removeAttribute("tabindex");
+		});
+		this.helperSize.observe(area);
+		for (const control of area.children) this.helperSize.observe(control);
+	};
+
 	protected HelperRow(text: string, action: TemplateResult | typeof nothing = nothing, descriptionId?: string) {
 		const grid = isGridLayout(this);
 		const switchable = this.editing && gridLayoutTarget(this) !== undefined
@@ -1609,7 +1625,7 @@ export abstract class WebwriterTask extends QuizElement implements QuizTaskEleme
 		const change = switchable ? gridLayoutChange(this) : undefined;
 		return html`<div class="task-helper">
 			${text ? html`<p class="helper" id=${descriptionId ?? nothing} title=${text}>${text}</p>` : nothing}
-			${showSwitches ? html`<div class="task-helper-switches">
+			${showSwitches ? html`<div class="task-helper-switches" ${ref(this.watchHelper)}>
 				${switches}
 				${switchable ? html`<sl-switch class="grid-layout-switch edit-only"
 					.checked=${grid}
@@ -1681,7 +1697,9 @@ export abstract class WebwriterTask extends QuizElement implements QuizTaskEleme
 			<div class="task-prompt" part="prompt">
 				<slot name="prompt" style=${styleMap({ "--ww-placeholder": `"${this.msg("Task/question")}"` })}></slot>${this.Hint()}
 			</div>
-			<div class="answer" part="answer">${this.renderAnswer()}</div>
+			<div class="answer" part="answer" role="group"
+				aria-describedby=${this.missingAnswer ? "answer-warning" : nothing}
+				aria-invalid=${this.missingAnswer ? "true" : nothing}>${this.renderAnswer()}</div>
 			${this.TaskActions()}
 			${this.RubricChecklist()}
 			${this.Result()}

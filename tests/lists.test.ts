@@ -195,7 +195,7 @@ describe("<webwriter-order> and <webwriter-choice>", function () {
 			const widget = await listWidget(kind, { edit: true, legacyTiles: true });
 			const list = widget.shadowRoot.querySelector(".container-list");
 			assert.equal(getComputedStyle(list).flexDirection, "column");
-			assert.notProperty(widgetDeclarations(widget, "options"), "layout");
+			assert.notProperty(widgetDeclarations(widget), "layout");
 			unmount();
 		}
 	});

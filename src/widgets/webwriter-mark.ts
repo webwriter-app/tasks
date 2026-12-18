@@ -1,4 +1,3 @@
-import type { MsgFn } from "@lit/localize";
 import { str } from "@lit/localize";
 import HighlighterIcon from "@tabler/icons/outline/highlight.svg";
 import { css, html, nothing, type PropertyValues } from "lit";
@@ -155,37 +154,35 @@ export class WebWriterMark extends WebwriterTask {
 		}
 	`];
 
-	static actions = {
-		...WebwriterTask.actions,
-		toggleMarkingAtPosition: { label: (widget: { msg: MsgFn }) => widget.msg("Toggle Marking at Position") },
-	};
-
-	static options = {
-		...WebwriterTask.options,
-		gradingMethod: {
-			type: "select",
-			options: [
-				{
-					value: "pass-fail",
-					label: (widget: { msg: MsgFn }) => widget.msg("All or nothing"),
-					description: (widget: { msg: MsgFn }) => widget.msg("Full credit only if exactly the right words are marked."),
-				},
-				{
-					value: "partial",
-					label: (widget: { msg: MsgFn }) => widget.msg("Partial (penalize wrong)"),
-					description: (widget: { msg: MsgFn }) => widget.msg("Right marks add credit; wrong marks subtract from it (min. 0)."),
-				},
-				selfAssessmentOption,
-				{
-					value: "ungraded",
-					label: (widget: { msg: MsgFn }) => widget.msg("Ungraded"),
-					description: (widget: { msg: MsgFn }) => widget.msg("Responses are recorded without scoring."),
-				},
-			],
-			label: (widget: { msg: MsgFn }) => widget.msg("Grading Method"),
-		},
-		hideTargetCount: { type: "boolean", label: (widget: { msg: MsgFn }) => widget.msg("Hide total marks to find") },
-	};
+	get options() {
+		return this.visibleOptions({
+			...super.options,
+			gradingMethod: {
+				type: "select",
+				options: [
+					{
+						value: "pass-fail",
+						label: this.msg("All or nothing"),
+						description: this.msg("Full credit only if exactly the right words are marked."),
+					},
+					{
+						value: "partial",
+						label: this.msg("Partial (penalize wrong)"),
+						description: this.msg("Right marks add credit; wrong marks subtract from it (min. 0)."),
+					},
+					selfAssessmentOption(this.msg),
+					{
+						value: "ungraded",
+						label: this.msg("Ungraded"),
+						description: this.msg("Responses are recorded without scoring."),
+					},
+				],
+				label: this.msg("Grading Method"),
+			},
+			hideTargetCount: { type: "checkbox", label: this.msg("Hide total marks to find") },
+			toggleMarkingAtPosition: { type: "button", label: this.msg("Toggle Marking at Position") },
+		});
+	}
 
 	static gradingOptions = ["points", "gradingMethod"];
 

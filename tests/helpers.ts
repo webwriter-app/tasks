@@ -87,18 +87,20 @@ export function editMode(el: Element) {
 	document.designMode = "on";
 }
 
-/** Runs `run` and returns the transaction events it caused, for example "start,end". */
+/** Runs `run` and returns the transaction boundaries it caused, for example "start,end". */
 export async function transactions(run: () => Promise<void>): Promise<string> {
 	const seen: string[] = [];
-	const log = (event: Event) => seen.push(event.type.replace("ww-transaction", ""));
-	document.addEventListener("ww-transactionstart", log);
-	document.addEventListener("ww-transactionend", log);
+	const watch = new AbortController();
+	document.addEventListener("ww-transaction", event => {
+		seen.push("start");
+		const { signal } = (event as CustomEvent<{ signal: AbortSignal }>).detail;
+		signal.addEventListener("abort", () => seen.push("end"), { once: true, signal: watch.signal });
+	}, { signal: watch.signal });
 	try {
 		await run();
 		await frame(3);
 	} finally {
-		document.removeEventListener("ww-transactionstart", log);
-		document.removeEventListener("ww-transactionend", log);
+		watch.abort();
 	}
 	return seen.join();
 }
